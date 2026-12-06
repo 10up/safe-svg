@@ -4,6 +4,110 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased] - TBD
 
+## [2.5.2] - 2026-10-26
+**This is a security release, it is recommended to upgrade immediately.**
+
+### Added
+- New filter, `safe_svg_max_inflated_size`, allowing you to increase or decrease the max size an SVG can inflate to ([GHSA-xjvq-4jwj-3mwq](https://github.com/10up/safe-svg/security/advisories/GHSA-xjvq-4jwj-3mwq)).
+
+### Security
+- Updates the underlying `enshrined/svg-sanitize` package to v1.1.0 ([#355](https://github.com/10up/safe-svg/pull/355)).
+- Resolve GHSA-xjvq-4jwj-3mwq ([GHSA-xjvq-4jwj-3mwq](https://github.com/10up/safe-svg/security/advisories/GHSA-xjvq-4jwj-3mwq)).
+- Resolve GHSA-xpv8-cx9q-v65f ([GHSA-xpv8-cx9q-v65f](https://github.com/10up/safe-svg/security/advisories/GHSA-xpv8-cx9q-v65f)).
+- Resolve GHSA-h56m-22q9-r6xc ([GHSA-h56m-22q9-r6xc](https://github.com/10up/safe-svg/security/advisories/GHSA-h56m-22q9-r6xc)).
+- Resolve GHSA-vm75-mq6x-x57m ([GHSA-vm75-mq6x-x57m](https://github.com/10up/safe-svg/security/advisories/GHSA-vm75-mq6x-x57m)).
+
+### Developer
+- Bump `brace-expansion` from 1.1.18 to 1.1.21 ([#352](https://github.com/10up/safe-svg/pull/352)).
+- Bump `compression` from 1.8.1 to 1.8.2 ([#353](https://github.com/10up/safe-svg/pull/353)).
+- Bump `fast-uri` from 3.1.6 to 3.1.8 ([#344](https://github.com/10up/safe-svg/pull/344)).
+- Bump `http-cache-semantics` from 4.1.1 to 4.3.0 ([#352](https://github.com/10up/safe-svg/pull/352)).
+- Bump `linkify-it` from 3.0.3 to 5.0.2 ([#344](https://github.com/10up/safe-svg/pull/344)).
+- Bump `markdown-it` from 12.3.2 to 14.3.3 ([#344](https://github.com/10up/safe-svg/pull/344), [#358](https://github.com/10up/safe-svg/pull/358)).
+- Bump `minimatch` from 9.0.5 to 9.0.9 and from 5.1.6 to 5.1.9 ([#344](https://github.com/10up/safe-svg/pull/344)).
+- Bump `proxy-addr` from 2.0.7 to 2.0.8 ([#353](https://github.com/10up/safe-svg/pull/353)).
+- Bump `shell-quote` from 1.10.0 to 1.12.0 ([#353](https://github.com/10up/safe-svg/pull/353)).
+- Bump `simple-git` from 3.36.0 to 4.0.2 ([#357](https://github.com/10up/safe-svg/pull/357)).
+- Bump `source-map-js` from 1.2.1 to 1.2.2 ([#353](https://github.com/10up/safe-svg/pull/353)).
+- Remove `uuid` ([#357](https://github.com/10up/safe-svg/pull/357)).
+
+## [2.5.1] - 2026-09-22
+**This is a security release, it is recommended to upgrade immediately.**
+
+### Added
+- New REST endpoint, `/safe-svg/v1/svg/ATTACHMENT-ID`, that can be passed an attachment ID for an SVG and will return sanitized markup (props [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc) via [GHSA-3hhm-5qc9-q4xf](https://github.com/10up/safe-svg/security/advisories/GHSA-3hhm-5qc9-q4xf)).
+
+### Removed
+- Remove the `$sanitizer` property from the `safe_svg` class. If you directly use the `safe_svg` class in order to access the `$sanitizer` property, you'll need to update your code to instead use the new `Svg_Sanitizer` class (props [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc) via [GHSA-3hhm-5qc9-q4xf](https://github.com/10up/safe-svg/security/advisories/GHSA-3hhm-5qc9-q4xf)).
+
+### Security
+- Resolve GHSA-qq4c-2xh7-x2wf (props [@dhakalananda](https://github.com/dhakalananda), [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc), [@darylldoyle](https://github.com/darylldoyle), [@jeffpaul](https://github.com/jeffpaul) via [GHSA-qq4c-2xh7-x2wf](https://github.com/10up/safe-svg/security/advisories/GHSA-qq4c-2xh7-x2wf)).
+- Resolve GHSA-vcfp-vw5v-gc9c (props [@spectreDeveloper](https://github.com/spectreDeveloper), [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc), [@darylldoyle](https://github.com/darylldoyle), [@jeffpaul](https://github.com/jeffpaul) via [GHSA-vcfp-vw5v-gc9c](https://github.com/10up/safe-svg/security/advisories/GHSA-vcfp-vw5v-gc9c)).
+- Resolve GHSA-3hhm-5qc9-q4xf (props [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc) via [GHSA-3hhm-5qc9-q4xf](https://github.com/10up/safe-svg/security/advisories/GHSA-3hhm-5qc9-q4xf)).
+
+### Developer
+- Bump `js-yaml` from 3.14.2 to 3.15.2, `picomatch` from 2.3.1 to 2.3.2, `adm-zip` from 0.6.0 to 0.6.1, `ws` from 7.5.10 to 7.5.13, `http-proxy-middleware` from 2.0.9 to 2.0.10, `@wordpress/env` from 10.21.0 to 11.15.0, `@wordpress/scripts` from 34.2.0 to 35.0.0 and removes `extract-zip` (props [@dependabot[bot]](https://github.com/apps/dependabot), [@dkotter](https://github.com/dkotter) via [#336](https://github.com/10up/safe-svg/pull/336)).
+
+## [2.5.0] - 2026-09-07
+**This is a security release, it is recommended to upgrade immediately.**
+
+### Security
+- Prevented direct access of PHP files (props [@mehrazmorshed](https://github.com/mehrazmorshed), [@dkotter](https://github.com/dkotter) via [#300](https://github.com/10up/safe-svg/pull/300)).
+- The Inline SVG block now renders SVGs that carry their own `<style>` element inside a shadow root, so their CSS is scoped to the block instead of applying to the whole page (props [@0xb1lal](https://github.com/0xb1lal), [@darylldoyle](https://github.com/darylldoyle), [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#328](https://github.com/10up/safe-svg/pull/328), [GHSA-6w27-923c-c64m](https://github.com/10up/safe-svg/security/advisories/GHSA-6w27-923c-c64m)).
+- Bump `enshrined/svg-sanitize` from `^0.22.0` to `^1.0.0` to pull in security fixes (props [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#327](https://github.com/10up/safe-svg/pull/327)).
+
+### Added
+- Link support for the SVG Inline block, including URL input, new tab toggle, and nofollow/sponsored rel options (props [@vegetable-bits](https://github.com/vegetable-bits), [@mgiannopoulos24](https://github.com/mgiannopoulos24), [@jeffpaul](https://github.com/jeffpaul), [@thrijith](https://github.com/thrijith), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter), [@pbiron](https://github.com/pbiron) via [#315](https://github.com/10up/safe-svg/pull/315)).
+- New `safe_svg_inline_use_shadow_dom` filter to control which inline SVGs are isolated in a shadow root, and new `safe_svg_inline_shadow_styles` filter to adjust the CSS injected alongside them (props [@darylldoyle](https://github.com/darylldoyle), [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#328](https://github.com/10up/safe-svg/pull/328)).
+- New `safe_svg_remove_remote_references` filter to strip remote `url()`, `@import` and `image-set()` references, along with remote `href` targets, from uploaded SVGs. Off by default, because legitimate SVGs reference remote fonts and images but use this filter to turn it on (props [@darylldoyle](https://github.com/darylldoyle), [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#328](https://github.com/10up/safe-svg/pull/328)).
+- Added support for Enable Media Replace plugin (props [@gthayer](https://github.com/gthayer), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#285](https://github.com/10up/safe-svg/pull/285)).
+
+### Changed
+- Bump WordPress minimum supported version to 6.9 (props [@zamanq](https://github.com/zamanq), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#320](https://github.com/10up/safe-svg/pull/320)).
+- Bump "tested up to header" to indicate WordPress 7.1 support (props [@navi151](https://github.com/navi151), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@zamanq](https://github.com/zamanq) via [#290](https://github.com/10up/safe-svg/pull/290), [#311](https://github.com/10up/safe-svg/pull/311), [#320](https://github.com/10up/safe-svg/pull/320)).
+- Theme CSS can no longer target an inline SVG that carries its own `<style>` element, because stylesheets cannot reach into a shadow root. Style those SVGs from within the SVG itself, or opt out with the `safe_svg_inline_use_shadow_dom` filter. Inherited properties, including `color`/`currentColor` and custom properties, still apply as before, and SVGs without a `<style>` element are unaffected (props [@darylldoyle](https://github.com/darylldoyle), [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#328](https://github.com/10up/safe-svg/pull/328)).
+- Updated blueprint file for WordPress.org live previews (props [@fellyph](https://github.com/fellyph), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#287](https://github.com/10up/safe-svg/pull/287)).
+- Bump `svgo` from 3.2.0 to 3.3.5 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#309](https://github.com/10up/safe-svg/pull/309)).
+
+### Developer
+- Bump `axios` from 1.8.4 to 1.13.2 (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#294](https://github.com/10up/safe-svg/pull/294)).
+- Bump `webpack-dev-server` from 4.15.1 to 4.15.2 (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#294](https://github.com/10up/safe-svg/pull/294)).
+- Updated `@wordpress/icons` to 11.4.0 (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#294](https://github.com/10up/safe-svg/pull/294)).
+- Add Patchstack security-reporting FAQ (props [@jeffpaul](https://github.com/jeffpaul) via [#295](https://github.com/10up/safe-svg/pull/295)).
+- Added docs on recommendation against globally enabling SVG MIME types (props [@darylldoyle](https://github.com/darylldoyle), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#302](https://github.com/10up/safe-svg/pull/302)).
+- E2E tests: update `10up/cypress-wp-utils` to 0.7.2 (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter) via [#329](https://github.com/10up/safe-svg/pull/329)).
+- Introduce tests to ensure the plugin meta is correct (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter) via [#317](https://github.com/10up/safe-svg/pull/317)).
+- Replaced the `react-svg` dependency with a small internal component, so the block editor preview isolates SVG CSS the same way the front end does (props [@darylldoyle](https://github.com/darylldoyle), [@dkotter](https://github.com/dkotter), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#328](https://github.com/10up/safe-svg/pull/328)).
+- Bump `basic-ftp` from 5.0.5 to 5.3.1 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#308](https://github.com/10up/safe-svg/pull/308), [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `lodash` from 4.17.21 to 4.18.1 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@dkotter](https://github.com/dkotter), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#298](https://github.com/10up/safe-svg/pull/298), [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `lodash-es` from 4.17.21 to 4.17.23 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#297](https://github.com/10up/safe-svg/pull/297)).
+- Bump `phpunit/phpunit` from 9.6.20 to 9.6.34 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#304](https://github.com/10up/safe-svg/pull/304)).
+- Bump `postcss-selector-parser` from 6.1.2 to 6.1.4 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@dkotter](https://github.com/dkotter) via [#330](https://github.com/10up/safe-svg/pull/330)).
+- Bump `qs` from 6.13.0 to 6.15.3 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter), [@dependabot](https://github.com/dependabot) via [#292](https://github.com/10up/safe-svg/pull/292), [#306](https://github.com/10up/safe-svg/pull/306), [#324](https://github.com/10up/safe-svg/pull/324), [#291](https://github.com/10up/safe-svg/pull/291)).
+- Bump `tar-fs` from 3.0.9 to 3.1.1 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#283](https://github.com/10up/safe-svg/pull/283)).
+- Bump `tmp` from 0.2.5 to 0.2.7 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@dkotter](https://github.com/dkotter) via [#332](https://github.com/10up/safe-svg/pull/332)).
+- Bump `@wordpress/scripts` from 30.14.1 to 34.2.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `cypress` from 14.2.1 to 15.21.1 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `@babel/plugin-transform-modules-systemjs` from 7.25.9 to 7.29.8 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `brace-expansion` from 1.1.12 to 2.1.4 (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter), [@dependabot[bot]](https://github.com/apps/dependabot), [@dependabot](https://github.com/dependabot) via [#294](https://github.com/10up/safe-svg/pull/294), [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `adm-zip` from 0.5.10 to 0.6.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `fast-uri` from 3.0.3 to 3.1.6 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `follow-redirects` from 1.15.6 to 1.16.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `form-data` from 4.0.4 to 4.0.6 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `ip-address` from 9.0.5 to 10.7.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `launch-editor` from 2.6.1 to 2.14.1 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `postcss` from 8.5.3 to 8.5.26 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `simple-git` from 3.22.0 to 3.36.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `websocket-driver` from 0.7.4 to 0.7.5 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot), [@jeffpaul](https://github.com/jeffpaul) via [#324](https://github.com/10up/safe-svg/pull/324)).
+- Bump `immutable` from 5.1.1 to 5.1.9 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#309](https://github.com/10up/safe-svg/pull/309)).
+- Bump `js-yaml` from 3.14.1 to 3.14.2 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#291](https://github.com/10up/safe-svg/pull/291)).
+- Bump `node-forge` from 1.3.1 to 1.3.3 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#291](https://github.com/10up/safe-svg/pull/291)).
+- Bump `playwright` from 1.51.1 to 1.57.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#291](https://github.com/10up/safe-svg/pull/291)).
+- Bump `validator` from 13.11.0 to 13.15.26 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc), [@dependabot](https://github.com/dependabot) via [#291](https://github.com/10up/safe-svg/pull/291)).
+- Bump `webpack` from 5.98.0 to 5.105.0 (props [@dependabot[bot]](https://github.com/apps/dependabot), [@jeffpaul](https://github.com/jeffpaul), [@peterwilsoncc](https://github.com/peterwilsoncc) via [#305](https://github.com/10up/safe-svg/pull/305)).
+- Update PHPCS to resolve OS Command Injection issue GHSA-hmqg-cxww-wqhq (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter) via [#322](https://github.com/10up/safe-svg/pull/322)).
+- Update WPCS to resolve arbitrary code execution issue GHSA-3pwp-g2mj-5p3v (props [@peterwilsoncc](https://github.com/peterwilsoncc), [@dkotter](https://github.com/dkotter) via [#322](https://github.com/10up/safe-svg/pull/322)).
+
 ## [2.4.0] - 2025-09-22
 ### Added
 - Ability to upload SVGs from more admin locations (props [@stormrockwell](https://github.com/stormrockwell), [@darylldoyle](https://github.com/darylldoyle), [@wpexplorer](https://github.com/wpexplorer), [@smerriman](https://github.com/smerriman), [@jeffpaul](https://github.com/jeffpaul), [@dkotter](https://github.com/dkotter) via [#279](https://github.com/10up/safe-svg/pull/279)).
@@ -433,6 +537,9 @@ All notable changes to this project will be documented in this file, per [the Ke
 - Initial Release.
 
 [Unreleased]: https://github.com/10up/safe-svg/compare/trunk...develop
+[2.5.2]: https://github.com/10up/safe-svg/compare/2.5.1...2.5.2
+[2.5.1]: https://github.com/10up/safe-svg/compare/2.5.0...2.5.1
+[2.5.0]: https://github.com/10up/safe-svg/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/10up/safe-svg/compare/2.3.3...2.4.0
 [2.3.3]: https://github.com/10up/safe-svg/compare/2.3.2...2.3.3
 [2.3.2]: https://github.com/10up/safe-svg/compare/2.3.1...2.3.2
