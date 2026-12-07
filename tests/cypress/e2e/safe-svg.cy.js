@@ -20,6 +20,7 @@ describe('Safe SVG Tests', () => {
 
     cy.createPost( {
         title: 'SVG Block Test',
+        content: '',
         beforeSave: () => {
             cy.insertBlock( 'safe-svg/svg-icon' );
             cy.getBlockEditor().find( '.block-editor-media-placeholder' ).contains( 'button', 'Media Library' ).click();
@@ -103,7 +104,7 @@ describe('Safe SVG Tests', () => {
     // Activate Test Plugin
     cy.deactivatePlugin('safe-svg-cypress-test-plugin');
     cy.activatePlugin('safe-svg-cypress-optimizer-test-plugin');
-    cy.createPost('Hello World');
+    cy.createPost( { title: 'Hello World', content: '' } );
   });
 
   it('Output of wp_get_attachment_image should use full svg dimensions', () => {
