@@ -25,14 +25,14 @@
 	},
 	"require-dev": {
 		"10up/phpcs-composer": "dev-trunk",
-		"10up/wp_mock": "^0.4.2",
-		"yoast/phpunit-polyfills": "^1.0"
+		"yoast/phpunit-polyfills": "^4.0",
+		"phpunit/phpunit": "^9.6",
+		"wp-phpunit/wp-phpunit": "^7.2"
 	},
 	"scripts": {
 		"phpcs": "./vendor/bin/phpcs . -p -s",
 		"phpcbf": "./vendor/bin/phpcbf .",
 		"phpcs:compat": "./vendor/bin/phpcs *.php includes -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4-",
-		"test:unit": "./vendor/bin/phpunit",
 		"pre-archive-cmd": [
 			"composer install --no-dev --no-interaction --no-progress --optimize-autoloader"
 		],
@@ -48,17 +48,22 @@
 			"/.wordpress-org",
 			"/.wp-env.json",
 			"/.wp-env.override.json",
+			"/.wp-env.test.json",
+			"/.wp-env.test.override.json",
+			"/artifacts",
 			"/CHANGELOG.md",
 			"/CODE_OF_CONDUCT.md",
 			"/composer.json",
 			"/composer.lock",
 			"/CONTRIBUTING.md",
 			"/CREDITS.md",
+			"/eslint.config.mjs",
 			"/package-lock.json",
 			"/package.json",
 			"/phpcs.xml",
 			"/phpunit.xml.dist",
 			"/README.md",
+			"/release",
 			"/webpack.config.js",
 			"/node_modules",
 			"/tests"
