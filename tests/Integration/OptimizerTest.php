@@ -44,7 +44,6 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 		parent::set_up();
 
 		add_filter( 'safe_svg_optimizer_enabled', '__return_true' );
-		( new Optimizer() )->init();
 	}
 
 	/**
@@ -70,9 +69,10 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 	 *
 	 * @param string $extension File extension.
 	 * @param string $mime      Stored mime type.
+	 * @param int    $author    Attachment author. Defaults to the current user.
 	 * @return int Attachment ID.
 	 */
-	private function create_attachment( string $extension = 'svg', string $mime = 'image/svg+xml' ): int {
+	private function create_attachment( string $extension = 'svg', string $mime = 'image/svg+xml', int $author = 0 ): int {
 		$uploads = wp_upload_dir();
 		wp_mkdir_p( $uploads['path'] );
 		$path = $uploads['path'] . '/' . wp_unique_filename( $uploads['path'], 'optimized.' . $extension );
@@ -82,6 +82,7 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 			array(
 				'file'           => $path,
 				'post_mime_type' => $mime,
+				'post_author'    => $author ? $author : get_current_user_id(),
 			)
 		);
 	}
@@ -91,10 +92,14 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 	 *
 	 * @since x.x.x
 	 *
-	 * @param int $attachment_id Attachment ID.
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $nonce         Nonce to send. Defaults to a valid one.
 	 * @return string The attached file's contents afterwards.
 	 */
-	private function optimize( int $attachment_id ): string {
+	private function optimize( int $attachment_id, string $nonce = '' ): string {
+		// Hooks the AJAX action only if the optimizer is on at init.
+		( new Optimizer() )->init();
+
 		/*
 		 * filter_input() can't see $_GET under the CLI, so the handler never gets
 		 * the svg_id or svg_url the admin script sends. It falls back to looking the
@@ -127,7 +132,7 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 		);
 
 		$_GET['optimized_svg'] = self::OPTIMIZED;
-		$_GET['svg_nonce']     = wp_create_nonce( 'safe-svg-optimizer' );
+		$_GET['svg_nonce']     = '' !== $nonce ? $nonce : wp_create_nonce( 'safe-svg-optimizer' );
 		$_REQUEST['svg_nonce'] = $_GET['svg_nonce'];
 
 		try {
@@ -210,5 +215,47 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 		$this->_setRole( 'administrator' );
 
 		$this->assertSame( self::ORIGINAL, $this->optimize( $this->create_attachment( 'svgz' ) ) );
+	}
+
+	/**
+	 * A request without a valid nonce doesn't rewrite the file.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_request_without_a_valid_nonce_is_refused(): void {
+		$this->_setRole( 'administrator' );
+
+		$this->assertSame( self::ORIGINAL, $this->optimize( $this->create_attachment(), 'not-a-nonce' ) );
+	}
+
+	/**
+	 * A user who may upload SVGs but can't edit this attachment doesn't rewrite it.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_user_who_cannot_edit_the_attachment_cannot_rewrite_it(): void {
+		$owner         = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$attachment_id = $this->create_attachment( 'svg', 'image/svg+xml', $owner );
+		$this->_setRole( 'author' );
+
+		$this->assertSame( self::ORIGINAL, $this->optimize( $attachment_id ) );
+	}
+
+	/**
+	 * The optimizer stays off while the allowlists are filtered, because it doesn't
+	 * honour those changes.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_optimizer_is_off_while_the_allowlists_are_filtered(): void {
+		$this->_setRole( 'administrator' );
+		add_filter(
+			'svg_allowed_tags',
+			static function ( $tags ) {
+				return $tags;
+			}
+		);
+
+		$this->assertSame( self::ORIGINAL, $this->optimize( $this->create_attachment() ) );
 	}
 }

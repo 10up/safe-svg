@@ -26,9 +26,21 @@ class UploadTest extends SafeSvgTestCase {
 	 * @return array wp_handle_sideload() result.
 	 */
 	private function sideload( string $fixture, string $file_name = '' ): array {
-		$file_name = '' !== $file_name ? $file_name : $fixture;
-		$tmp       = wp_tempnam( $file_name );
-		copy( $this->fixture_path( $fixture ), $tmp );
+		return $this->sideload_contents( $this->fixture_contents( $fixture ), '' !== $file_name ? $file_name : $fixture );
+	}
+
+	/**
+	 * Sideloads the given contents the way core's REST media endpoint does.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param string $contents  File contents.
+	 * @param string $file_name Name the upload claims.
+	 * @return array wp_handle_sideload() result.
+	 */
+	private function sideload_contents( string $contents, string $file_name ): array {
+		$tmp = wp_tempnam( $file_name );
+		file_put_contents( $tmp, $contents ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 
 		$file   = array(
 			'name'     => $file_name,
@@ -269,5 +281,53 @@ class UploadTest extends SafeSvgTestCase {
 
 		$failed = array( 'error' => 'Upload failed.' );
 		$this->assertSame( $failed, apply_filters( 'wp_handle_upload', $failed, 'upload' ) );
+	}
+
+	/**
+	 * An uploaded .svgz file is sanitized and stored gzipped, as it was uploaded.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_uploaded_svgz_is_sanitized_and_stays_gzipped(): void {
+		$this->log_in_as( 'administrator' );
+
+		$result = $this->sideload_contents( gzencode( $this->fixture_contents( 'disallowed-content.svg' ) ), 'compressed.svgz' );
+
+		$this->assertArrayNotHasKey( 'error', $result );
+		$stored = (string) file_get_contents( $result['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertTrue( \SafeSvg\Svg_Sanitizer::is_gzipped( $stored ), 'An .svgz upload is stored gzipped.' );
+		$this->assertXmlStringEqualsXmlString( $this->expected_clean_markup(), gzdecode( $stored ) );
+	}
+
+	/**
+	 * External references are kept by default and removed from uploads when the
+	 * site turns on `safe_svg_remove_remote_references`.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_external_references_are_removed_when_the_site_removes_them(): void {
+		$this->log_in_as( 'administrator' );
+		$markup = '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.org/image.png" width="10" height="10"/><rect width="10" height="10"/></svg>';
+
+		$kept = $this->sideload_contents( $markup, 'kept.svg' );
+		$this->assertStringContainsString( 'https://example.org/image.png', (string) file_get_contents( $kept['file'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+		add_filter( 'safe_svg_remove_remote_references', '__return_true' );
+
+		$removed  = $this->sideload_contents( $markup, 'removed.svg' );
+		$contents = (string) file_get_contents( $removed['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertStringNotContainsString( 'example.org', $contents );
+		$this->assertStringContainsString( '<rect', $contents );
+	}
+
+	/**
+	 * SVG types are only added on the screens that upload media, not site-wide.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_svg_types_are_not_allowed_outside_the_upload_screens(): void {
+		$this->log_in_as( 'administrator' );
+
+		$this->assertArrayNotHasKey( 'svg', get_allowed_mime_types() );
 	}
 }

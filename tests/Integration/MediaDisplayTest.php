@@ -75,4 +75,63 @@ class MediaDisplayTest extends SafeSvgTestCase {
 		$this->assertSame( '<span class="svg">test</span>', apply_filters( 'admin_post_thumbnail_html', 'test', $post_id, $svg_id ) );
 		$this->assertSame( 'test', apply_filters( 'admin_post_thumbnail_html', 'test', $post_id, null ) );
 	}
+
+	/**
+	 * Creates an SVG attachment from markup.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param string $attributes Attributes of the root svg element.
+	 * @return int Attachment ID.
+	 */
+	private function create_svg_with( string $attributes ): int {
+		$path = $this->write_upload( '<svg xmlns="http://www.w3.org/2000/svg" ' . $attributes . '><rect width="1" height="1"/></svg>', 'sized.svg' );
+
+		return $this->create_attachment( $path );
+	}
+
+	/**
+	 * Full-size dimensions.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return int[] Width and height.
+	 */
+	private function full_size( int $attachment_id ): array {
+		$image = wp_get_attachment_image_src( $attachment_id, 'full' );
+
+		return array( (int) $image[1], (int) $image[2] );
+	}
+
+	/**
+	 * The viewBox decides the size by default, even when width and height are set.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_viewbox_decides_the_size_by_default(): void {
+		$this->assertSame( array( 400, 300 ), $this->full_size( $this->create_svg_with( 'width="200" height="100" viewBox="0 0 400 300"' ) ) );
+	}
+
+	/**
+	 * The `safe_svg_use_width_height_attributes` filter makes width and height decide instead.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_width_and_height_decide_the_size_when_filtered(): void {
+		add_filter( 'safe_svg_use_width_height_attributes', '__return_true' );
+
+		$this->assertSame( array( 200, 100 ), $this->full_size( $this->create_svg_with( 'width="200" height="100" viewBox="0 0 400 300"' ) ) );
+	}
+
+	/**
+	 * Percentage widths and heights are ignored in favour of the viewBox.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_percentage_width_and_height_are_ignored(): void {
+		add_filter( 'safe_svg_use_width_height_attributes', '__return_true' );
+
+		$this->assertSame( array( 50, 40 ), $this->full_size( $this->create_svg_with( 'width="100%" height="100%" viewBox="0 0 50 40"' ) ) );
+	}
 }

@@ -335,4 +335,96 @@ class BlockRenderTest extends SafeSvgTestCase {
 		$this->assertStringNotContainsString( 'onload=', strtolower( $markup ) );
 		$this->assertStringContainsString( '<svg', $markup );
 	}
+
+	/**
+	 * Visitors who aren't logged in see the SVG: the read check only guards
+	 * editing, never the front end.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_logged_out_visitors_see_the_svg(): void {
+		$post_id       = self::factory()->post->create();
+		$attachment_id = $this->create_svg_attachment( 'clean.svg', array( 'post_parent' => $post_id ) );
+		wp_set_current_user( 0 );
+
+		$this->assertStringContainsString( '<svg', $this->render_attachment( $attachment_id ) );
+	}
+
+	/**
+	 * Spacing values reach the style attribute only when they are one safe CSS value.
+	 *
+	 * @since x.x.x
+	 *
+	 * @dataProvider data_spacing_values
+	 *
+	 * @param string $value    Value saved in the block's spacing attribute.
+	 * @param string $expected Value expected in the padding-top declaration.
+	 */
+	public function test_spacing_values_are_kept_only_when_safe( string $value, string $expected ): void {
+		$markup = $this->render(
+			'clean.svg',
+			array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => $value ) ) ) )
+		);
+
+		$this->assertStringContainsString( 'padding-top: ' . $expected . ';', $markup );
+		$this->assertStringNotContainsString( 'color:red', $markup );
+	}
+
+	/**
+	 * Data provider for test_spacing_values_are_kept_only_when_safe.
+	 *
+	 * @since x.x.x
+	 *
+	 * @return array[] Data provider.
+	 */
+	public static function data_spacing_values(): array {
+		return array(
+			'length'                    => array( '10px', '10px' ),
+			'calc'                      => array( 'calc(1px + 2%)', 'calc(1px + 2%)' ),
+			'preset'                    => array( 'var:preset|spacing|20', 'var(--wp--preset--spacing--20)' ),
+			'second declaration'        => array( '1px;color:red', '' ),
+			'closing brace'             => array( '1px}', '' ),
+			'value core does not allow' => array( 'url(x)', '' ),
+		);
+	}
+
+	/**
+	 * Colour attributes only contribute class-name characters to the preset variable.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_color_attributes_are_reduced_to_preset_slugs(): void {
+		$markup = $this->render(
+			'clean.svg',
+			array(
+				'backgroundColor' => 'vivid-red"><b>x</b>',
+				'textColor'       => 'white);color:red',
+			)
+		);
+
+		$this->assertStringContainsString( 'background-color: var(--wp--preset--color--vivid-redbxb);', $markup );
+		$this->assertStringContainsString( 'color: var(--wp--preset--color--whitecolorred);', $markup );
+		$this->assertStringNotContainsString( '<b>', $markup );
+	}
+
+	/**
+	 * An alignment other than left, center or right falls back to left.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_unknown_alignment_falls_back_to_left(): void {
+		$markup = $this->render( 'clean.svg', array( 'alignment' => 'left;position:fixed' ) );
+
+		$this->assertStringContainsString( 'style="text-align: left;"', $markup );
+	}
+
+	/**
+	 * The link only keeps URLs with an allowed protocol.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_link_keeps_only_allowed_protocols(): void {
+		$this->assertStringContainsString( '<a href="https://example.com/page"', $this->render( 'clean.svg', array( 'href' => 'https://example.com/page' ) ) );
+		$this->assertStringContainsString( '<a href=""', $this->render( 'clean.svg', array( 'href' => 'javascript:void(0)' ) ) );
+	}
 }
