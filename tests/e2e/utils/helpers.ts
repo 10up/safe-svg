@@ -13,9 +13,6 @@ import path from 'path';
  */
 import type { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
 
-/** Slug of the test plugin that adds a custom element and attribute to the allowlists. */
-export const ALLOWLIST_PLUGIN = 'safe-svg-e2e-allowlist';
-
 /** Slug of the test plugin that turns the optimizer on. */
 export const OPTIMIZER_PLUGIN = 'safe-svg-e2e-optimizer';
 

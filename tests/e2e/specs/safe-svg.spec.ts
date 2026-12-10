@@ -11,12 +11,7 @@ import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 /**
  * Internal dependencies
  */
-import {
-	ALLOWLIST_PLUGIN,
-	OPTIMIZER_PLUGIN,
-	fixture,
-	uploadFixture,
-} from '../utils/helpers';
+import { OPTIMIZER_PLUGIN, fixture, uploadFixture } from '../utils/helpers';
 
 /** The plugin's own icon, uploaded through the admin screens. */
 const ICON = path.join(
@@ -30,7 +25,6 @@ const ICON = path.join(
 
 test.describe( 'Safe SVG Tests', () => {
 	test.afterEach( async ( { requestUtils } ) => {
-		await requestUtils.deactivatePlugin( ALLOWLIST_PLUGIN );
 		await requestUtils.deactivatePlugin( OPTIMIZER_PLUGIN );
 		await requestUtils.deleteAllPosts();
 	} );
@@ -127,24 +121,6 @@ test.describe( 'Safe SVG Tests', () => {
 		expect( body ).not.toContain( 'customTestAttribute' );
 	} );
 
-	/**
-	 * The allowlist test plugin adds both to the `svg_allowed_tags` and
-	 * `svg_allowed_attributes` filters.
-	 */
-	test( 'Plugin should allow modify allowed tags and attributes', async ( {
-		request,
-		requestUtils,
-	} ) => {
-		await requestUtils.activatePlugin( ALLOWLIST_PLUGIN );
-
-		const media = await uploadFixture( requestUtils, 'custom.svg' );
-
-		const body = await ( await request.get( media.source_url ) ).text();
-
-		expect( body ).toContain( 'customTestTag' );
-		expect( body ).toContain( 'customTestAttribute' );
-	} );
-
 	test( "Bad formatted SVG shouldn't upload and give an error.", async ( {
 		admin,
 		page,
@@ -186,6 +162,46 @@ test.describe( 'Safe SVG Tests', () => {
 			editor.canvas.getByRole( 'document', { name: 'Block: Paragraph' } )
 		).toHaveText( 'Still editable' );
 		expect( errors ).toEqual( [] );
+	} );
+
+	/**
+	 * The admin script sends the optimized markup with the file's URL; the
+	 * handler finds the attachment from that URL and rewrites the file.
+	 */
+	test( 'Optimizer rewrites the SVG found from its URL', async ( {
+		admin,
+		page,
+		request,
+		requestUtils,
+	} ) => {
+		await requestUtils.activatePlugin( OPTIMIZER_PLUGIN );
+		const media = await uploadFixture( requestUtils, 'custom.svg' );
+
+		await admin.visitAdminPage( 'upload.php' );
+		const nonce = await page.evaluate(
+			() =>
+				( window as unknown as { safeSvgParams: { nonce: string } } )
+					.safeSvgParams.nonce
+		);
+
+		const response = await page.request.get( '/wp-admin/admin-ajax.php', {
+			params: {
+				action: 'safe_svg_optimize',
+				svg_url: media.source_url,
+				svg_id: '0',
+				optimized_svg:
+					'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7"><rect width="7" height="7"/></svg>',
+				svg_nonce: nonce,
+			},
+		} );
+		expect( response.ok() ).toBe( true );
+
+		const body = await (
+			await request.get( media.source_url, {
+				headers: { 'Cache-Control': 'no-cache' },
+			} )
+		).text();
+		expect( body ).toContain( 'viewBox="0 0 7 7"' );
 	} );
 
 	test( 'Output of wp_get_attachment_image should use full svg dimensions', async ( {

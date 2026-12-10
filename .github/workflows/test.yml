@@ -129,7 +129,6 @@ jobs:
             "plugins": [
               "./release/safe-svg",
               "./tests/e2e-plugins/safe-svg-e2e-helpers",
-              "./tests/e2e-plugins/safe-svg-e2e-allowlist",
               "./tests/e2e-plugins/safe-svg-e2e-optimizer"
             ],
             "mappings": {

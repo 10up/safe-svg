@@ -2,8 +2,8 @@
  * Runs once before the E2E suite.
  *
  * Logs in as admin and saves the storage state every spec reuses, then resets
- * the site to a known state. The specs that need the allowlist or optimizer
- * test plugins activate them themselves.
+ * the site to a known state. The specs that need the optimizer test plugin
+ * activate it themselves.
  */
 
 /**
@@ -20,7 +20,7 @@ import { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
 /**
  * Internal dependencies
  */
-import { ALLOWLIST_PLUGIN, OPTIMIZER_PLUGIN } from '../utils/helpers';
+import { OPTIMIZER_PLUGIN } from '../utils/helpers';
 
 async function globalSetup( config: FullConfig ) {
 	const { storageState, baseURL } = config.projects[ 0 ].use;
@@ -42,8 +42,7 @@ async function globalSetup( config: FullConfig ) {
 		requestUtils.resetPreferences(),
 	] );
 
-	// wp-env activates every plugin it maps; both change what the sanitizer does.
-	await requestUtils.deactivatePlugin( ALLOWLIST_PLUGIN );
+	// wp-env activates every plugin it maps; the optimizer specs turn it on themselves.
 	await requestUtils.deactivatePlugin( OPTIMIZER_PLUGIN );
 
 	await requestContext.dispose();
