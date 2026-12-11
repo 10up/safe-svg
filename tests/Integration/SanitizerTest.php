@@ -347,7 +347,7 @@ class SanitizerTest extends SafeSvgTestCase {
 		add_filter(
 			'svg_allowed_attributes',
 			static function () {
-				return array( NAN );
+				return array( INF );
 			}
 		);
 
@@ -365,14 +365,13 @@ class SanitizerTest extends SafeSvgTestCase {
 
 		/*
 		 * Only the signature, built first, gets the list JSON can't encode. The
-		 * sanitizer then gets the default list: it lower-cases every entry, which
-		 * PHP 8.5 warns about for NAN.
+		 * sanitizer then gets the default list: it lower-cases every entry.
 		 */
 		$calls = 0;
 		add_filter(
 			'svg_allowed_attributes',
 			static function ( $attributes ) use ( &$calls ) {
-				return 1 === ++$calls ? array( NAN ) : $attributes;
+				return 1 === ++$calls ? array( INF ) : $attributes;
 			}
 		);
 
