@@ -2,13 +2,12 @@
 vendor
 .DS_Store
 node_modules
-tests/cypress/downloads
-tests/cypress/screenshots
-tests/cypress/videos
-tests/cypress/reports
 dist
+/artifacts
+/release
 
 # Files
 safe-svg.zip
 .phpunit.result.cache
 .wp-env.override.json
+.wp-env.test.override.json

@@ -25,6 +25,7 @@ const attach = ( template ) => {
 
 		host.attachShadow( { mode } ).appendChild( template.content );
 		template.remove();
+		// eslint-disable-next-line no-unused-vars -- Existing code; lint-only change.
 	} catch ( e ) {
 		// The host can't take a shadow root. Leave the template as it is rather
 		// than moving the SVG into the light DOM, where its CSS would leak.
@@ -34,7 +35,7 @@ const attach = ( template ) => {
 /**
  * Upgrade every unattached template within a root.
  *
- * @param {ParentNode} root The subtree to search.
+ * @param {Document|Element} root The subtree to search.
  */
 const upgrade = ( root ) => {
 	if ( root.matches && root.matches( SELECTOR ) ) {

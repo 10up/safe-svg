@@ -29,26 +29,31 @@
     "media",
     "mime"
   ],
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "start": "wp-scripts start",
     "build": "wp-scripts build",
-    "cypress:open": "cypress open --config-file tests/cypress/cypress.config.js",
-    "cypress:run": "cypress run --config-file tests/cypress/cypress.config.js",
+    "lint:js": "wp-scripts lint-js includes assets/js tests/e2e",
+    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
+    "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/safe-svg vendor/bin/phpunit -c phpunit.xml.dist",
+    "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/safe-svg env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist",
     "env": "wp-env",
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
-    "postenv:start": "./tests/bin/initialize.sh",
+    "wp-env": "wp-env",
+    "wp-env:test": "wp-env --config=.wp-env.test.json",
     "archive": "composer archive --file=safe-svg --format=zip",
     "postarchive": "rm -rf safe-svg && unzip safe-svg.zip -d safe-svg && rm safe-svg.zip && zip -r safe-svg.zip safe-svg && rm -rf safe-svg"
   },
   "devDependencies": {
-    "@10up/cypress-wp-utils": "^0.7.2",
-    "@wordpress/env": "^12.0.0",
+    "@playwright/test": "1.65.1",
+    "@wordpress/e2e-test-utils-playwright": "3.3.0",
+    "@wordpress/env": "12.2.0",
     "@wordpress/icons": "^11.4.0",
-    "@wordpress/scripts": "37.3.0",
-    "cypress": "^15.21.1",
-    "cypress-mochawesome-reporter": "^5.0.0",
-    "mochawesome-json-to-md": "^0.7.2"
+    "@wordpress/scripts": "37.3.0"
   },
   "dependencies": {
     "classnames": "^2.5.1",

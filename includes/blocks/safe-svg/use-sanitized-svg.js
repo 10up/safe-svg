@@ -42,7 +42,9 @@ const useSanitizedSvg = ( imageID ) => {
 				} )
 			)
 			.catch( ( requestError ) =>
-				apply( { error: requestError?.code || 'safe_svg_request_failed' } )
+				apply( {
+					error: requestError?.code || 'safe_svg_request_failed',
+				} )
 			);
 
 		return () => {

@@ -1,5 +1,5 @@
 /**
- * @return string Dynamic SVG icon block HTML.
+ * @return {null} Nothing; the block is rendered on the server.
  */
 const SafeSVGBlockSave = () => null;
 
