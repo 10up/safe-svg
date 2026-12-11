@@ -94,9 +94,10 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $nonce         Nonce to send. Defaults to a valid one.
+	 * @param string $markup        Optimized markup to send. Defaults to valid SVG markup.
 	 * @return string The attached file's contents afterwards.
 	 */
-	private function optimize( int $attachment_id, string $nonce = '' ): string {
+	private function optimize( int $attachment_id, string $nonce = '', string $markup = self::OPTIMIZED ): string {
 		// Hooks the AJAX action only if the optimizer is on at init.
 		( new Optimizer() )->init();
 
@@ -131,7 +132,7 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 			}
 		);
 
-		$_GET['optimized_svg'] = self::OPTIMIZED;
+		$_GET['optimized_svg'] = $markup;
 		$_GET['svg_nonce']     = '' !== $nonce ? $nonce : wp_create_nonce( 'safe-svg-optimizer' );
 		$_REQUEST['svg_nonce'] = $_GET['svg_nonce'];
 
@@ -182,6 +183,18 @@ class OptimizerTest extends WP_Ajax_UnitTestCase {
 		$this->_setRole( 'editor' );
 
 		$this->assertSame( self::ORIGINAL, $this->optimize( $this->create_attachment() ) );
+	}
+
+	/**
+	 * Optimized markup without an SVG root never overwrites the attachment.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_markup_without_an_svg_root_is_not_rewritten(): void {
+		$this->_setRole( 'administrator' );
+		$markup = (string) file_get_contents( __DIR__ . '/fixtures/nonSvgTestOne.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+		$this->assertSame( self::ORIGINAL, $this->optimize( $this->create_attachment(), '', $markup ) );
 	}
 
 	/**
