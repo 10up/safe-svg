@@ -36,7 +36,7 @@ define( 'SAFE_SVG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
  * @return string Minimum version required.
  */
 function minimum_php_requirement() {
-	return '7.4';
+	return '8.2';
 }
 
 /**
@@ -773,7 +773,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		}
 
 		/**
-		 * Polyfill for `str_ends_with()` function added in PHP 8.0.
+		 * Wrapper for the native `str_ends_with()` function.
 		 *
 		 * Performs a case-sensitive check indicating if
 		 * the haystack ends with needle.
@@ -783,16 +783,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 * @return bool True if `$haystack` ends with `$needle`, otherwise false.
 		 */
 		protected function str_ends_with( $haystack, $needle ) {
-			if ( function_exists( 'str_ends_with' ) ) {
-				return str_ends_with( $haystack, $needle );
-			}
-
-			if ( '' === $haystack && '' !== $needle ) {
-				return false;
-			}
-
-			$len = strlen( $needle );
-			return 0 === substr_compare( $haystack, $needle, -$len, $len );
+			return str_ends_with( $haystack, $needle );
 		}
 	}
 }

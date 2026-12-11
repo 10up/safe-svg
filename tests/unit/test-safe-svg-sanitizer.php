@@ -384,7 +384,7 @@ class SafeSvgSanitizerTest extends TestCase {
 	 * @return array
 	 */
 	protected function unencodable_allowlist() {
-		return array( NAN );
+		return array( INF );
 	}
 
 	/**
