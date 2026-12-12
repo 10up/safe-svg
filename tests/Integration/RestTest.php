@@ -103,6 +103,21 @@ class RestTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * The markup the editor inlines has no XML declaration.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_markup_has_no_xml_declaration(): void {
+		$attachment_id = $this->create_svg_attachment( 'clean.svg' );
+		$this->log_in_as( 'editor' );
+
+		$data = $this->request_markup( $attachment_id )->get_data();
+
+		$this->assertStringNotContainsString( '<?xml', $data['markup'] );
+		$this->assertStringContainsString( '<svg', $data['markup'] );
+	}
+
+	/**
 	 * A site can drop the per-attachment check.
 	 *
 	 * @since x.x.x
