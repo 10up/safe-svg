@@ -164,6 +164,21 @@ class UploadTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * Users who may upload SVGs get the SVG types on the Customizer, whose
+	 * image controls build their upload settings before the media modal loads.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_svg_types_are_allowed_on_the_customizer(): void {
+		$this->log_in_as( 'author' );
+		do_action( 'load-customize.php' );
+
+		$types = get_allowed_mime_types();
+		$this->assertSame( 'image/svg+xml', $types['svg'] ?? null );
+		$this->assertSame( 'image/svg+xml', $types['svgz'] ?? null );
+	}
+
+	/**
 	 * Users who may not upload SVGs don't get the SVG types.
 	 *
 	 * @since x.x.x
