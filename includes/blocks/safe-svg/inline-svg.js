@@ -1,6 +1,8 @@
 /**
  * External dependencies
  */
+// prop-types is only installed as a dependency of the lint tooling.
+// eslint-disable-next-line import/no-extraneous-dependencies -- Existing code; lint-only change.
 import PropTypes from 'prop-types';
 
 /**
@@ -22,8 +24,8 @@ const SHADOW_STYLES =
  * @param {string} markup The SVG markup.
  * @return {boolean} True if the SVG contains a style element.
  */
-const hasStylesheet = (markup) =>
-	/<\s*(?:[a-z0-9_.\-]+:)?style\b/i.test(markup);
+const hasStylesheet = ( markup ) =>
+	/<\s*(?:[a-z0-9_.\-]+:)?style\b/i.test( markup );
 
 /**
  * Render an SVG inline, isolating it when it brings its own CSS.
@@ -34,14 +36,14 @@ const hasStylesheet = (markup) =>
  * @param {number} props.height Height to render the SVG at, in pixels.
  * @return {Function} The SVG host element.
  */
-const InlineSvg = ({ markup, width, height }) => {
-	const hostRef = useRef(null);
-	const attachedRef = useRef(false);
+const InlineSvg = ( { markup, width, height } ) => {
+	const hostRef = useRef( null );
+	const attachedRef = useRef( false );
 
-	useEffect(() => {
+	useEffect( () => {
 		const host = hostRef.current;
 
-		if (!host) {
+		if ( ! host ) {
 			return;
 		}
 
@@ -49,39 +51,44 @@ const InlineSvg = ({ markup, width, height }) => {
 		// one it keeps rendering through it whatever the next SVG looks like.
 		const shadow =
 			host.shadowRoot ||
-			(hasStylesheet(markup) ? host.attachShadow({ mode: 'open' }) : null);
+			( hasStylesheet( markup )
+				? host.attachShadow( { mode: 'open' } )
+				: null );
 
 		// Markup was sanitized by the server before we received it.
-		if (shadow) {
+		if ( shadow ) {
 			attachedRef.current = true;
-			shadow.innerHTML = `<style>${SHADOW_STYLES}</style>${markup}`;
+			shadow.innerHTML = `<style>${ SHADOW_STYLES }</style>${ markup }`;
 			host.innerHTML = '';
 		} else {
 			host.innerHTML = markup;
 		}
 
-		const svg = (shadow || host).querySelector('svg');
+		const svg = ( shadow || host ).querySelector( 'svg' );
 
-		if (svg && width && height) {
-			svg.setAttribute('style', `width: ${width}px; height: ${height}px;`);
+		if ( svg && width && height ) {
+			svg.setAttribute(
+				'style',
+				`width: ${ width }px; height: ${ height }px;`
+			);
 		}
-	}, [markup, width, height]);
+	}, [ markup, width, height ] );
 
-	const isolated = attachedRef.current || hasStylesheet(markup);
+	const isolated = attachedRef.current || hasStylesheet( markup );
 
 	return (
 		<span
 			className="safe-svg-shadow-guard"
-			style={{
+			style={ {
 				display: 'block',
 				height: '100%',
 				contain: isolated ? 'paint' : undefined,
-			}}
+			} }
 		>
 			<span
-				ref={hostRef}
+				ref={ hostRef }
 				className="safe-svg-shadow-host"
-				style={{ display: 'block', height: '100%' }}
+				style={ { display: 'block', height: '100%' } }
 			/>
 		</span>
 	);
