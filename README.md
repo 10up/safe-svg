@@ -32,7 +32,7 @@ WordPress’s `_wp_handle_upload( $file, $action )` function allows any `$action
 ## Requirements
 
 * PHP 8.2+
-* [WordPress](http://wordpress.org/) 6.9+
+* [WordPress](http://wordpress.org/) 7.0+
 
 ## Installation
 
