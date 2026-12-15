@@ -105,7 +105,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wp: [ '6.9', latest, trunk ]
+        wp: [ '7.0', latest, trunk ]
     env:
       WP_ENV_CORE: ${{ matrix.wp == 'trunk' && 'WordPress/WordPress#master' || format( 'https://wordpress.org/wordpress-{0}.zip', matrix.wp ) }}
 
