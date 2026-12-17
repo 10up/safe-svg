@@ -11,3 +11,7 @@ safe-svg.zip
 .phpunit.result.cache
 .wp-env.override.json
 .wp-env.test.override.json
+
+# PHPCS cache and reports
+/tests/_output/*
+!/tests/_output/.gitkeep
