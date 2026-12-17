@@ -415,12 +415,14 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 
 				$possible_sizes = apply_filters(
 					'image_size_names_choose', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied the way wp-admin/includes/media.php applies it.
+					// phpcs:disable WordPress.WP.I18n.MissingArgDomain -- Core's own size labels, translated by core.
 					array(
 						'full'      => __( 'Full Size' ),
 						'thumbnail' => __( 'Thumbnail' ),
 						'medium'    => __( 'Medium' ),
 						'large'     => __( 'Large' ),
 					)
+					// phpcs:enable WordPress.WP.I18n.MissingArgDomain
 				);
 
 				$sizes = array();

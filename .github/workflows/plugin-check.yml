@@ -46,3 +46,6 @@ jobs:
         with:
           build-dir: plugin-package/${{ github.event.repository.name }}
           slug: safe-svg
+          # The zip ships vendor/ (enshrined/svg-sanitize) but not composer.json, which .distignore leaves out.
+          ignore-codes: |
+            missing_composer_json_file
