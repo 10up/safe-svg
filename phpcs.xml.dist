@@ -121,6 +121,12 @@
 		</properties>
 	</rule>
 
+	<!-- Public class names (safe_svg, safe_svg_settings, safe_svg_tags, safe_svg_attributes); renaming them would break code that references them. -->
+	<rule ref="PEAR.NamingConventions.ValidClassName">
+		<exclude-pattern>safe-svg\.php$</exclude-pattern>
+		<exclude-pattern>includes/safe-svg-(settings|tags|attributes)\.php$</exclude-pattern>
+	</rule>
+
 	<!-- Granted to the roles in the safe_svg_upload_roles option. -->
 	<rule ref="WordPress.WP.Capabilities">
 		<properties>

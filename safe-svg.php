@@ -163,7 +163,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 * @return void
 		 */
 		public function allow_svg_from_upload() {
-			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) );
+			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) ); // phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.upload_mimes -- Adding SVG is the point; uploads are sanitized on the upload prefilters and wp_handle_upload.
 			add_filter( 'wp_check_filetype_and_ext', array( $this, 'fix_mime_type_svg' ), 75, 4 );
 		}
 
@@ -249,7 +249,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 */
 		public function check_for_svg( $file ) {
 
-			// Ensure we have a proper file path before processing
+			// Ensure we have a proper file path before processing.
 			if ( ! isset( $file['tmp_name'] ) ) {
 				return $file;
 			}
@@ -257,7 +257,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 			$file_name = isset( $file['name'] ) ? $file['name'] : '';
 
 			// Allow SVGs to be uploaded when this function runs.
-			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) );
+			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) ); // phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.upload_mimes -- Adding SVG is the point; uploads are sanitized on the upload prefilters and wp_handle_upload.
 			add_filter( 'wp_check_filetype_and_ext', array( $this, 'fix_mime_type_svg' ), 75, 4 );
 
 			$wp_filetype = wp_check_filetype_and_ext( $file['tmp_name'], $file_name );
@@ -358,7 +358,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 * @return bool|int
 		 */
 		protected function sanitize( $file ) {
-			$dirty = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$dirty = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Reads the local uploaded file, never a URL.
 
 			if ( false === $dirty ) {
 				return false;
@@ -377,7 +377,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				$clean = gzencode( $clean );
 			}
 
-			file_put_contents( $file, $clean ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $file, $clean ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents -- Writes back the uploaded file being sanitized.
 
 			return true;
 		}
@@ -414,7 +414,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				}
 
 				$possible_sizes = apply_filters(
-					'image_size_names_choose',
+					'image_size_names_choose', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied the way wp-admin/includes/media.php applies it.
 					array(
 						'full'      => __( 'Full Size' ),
 						'thumbnail' => __( 'Thumbnail' ),
@@ -559,7 +559,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				$additional_image_sizes = wp_get_additional_image_sizes();
 				$svg_path               = get_attached_file( $attachment_id );
 				$upload_dir             = wp_upload_dir();
-				// get the path relative to /uploads/ - found no better way:
+				// Get the path relative to /uploads/ - found no better way.
 				$relative_path = str_replace( trailingslashit( $upload_dir['basedir'] ), '', $svg_path );
 				$filename      = basename( $svg_path );
 
@@ -575,9 +575,9 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 					'file'   => $relative_path,
 				);
 
-				// Might come handy to create the sizes array too - But it's not needed for this workaround! Always links to original svg-file => Hey, it's a vector graphic! ;)
+				// Might come handy to create the sizes array too - But it's not needed for this workaround! Always links to original svg-file => Hey, it's a vector graphic!
 				$sizes = array();
-				foreach ( get_intermediate_image_sizes() as $s ) {
+				foreach ( get_intermediate_image_sizes() as $s ) { // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.get_intermediate_image_sizes_get_intermediate_image_sizes -- Not a VIP plugin; fills in size metadata for SVGs.
 					$sizes[ $s ] = array(
 						'width'  => '',
 						'height' => '',
@@ -585,26 +585,26 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 					);
 
 					if ( isset( $additional_image_sizes[ $s ]['width'] ) ) {
-						// For theme-added sizes
+						// For theme-added sizes.
 						$sizes[ $s ]['width'] = intval( $additional_image_sizes[ $s ]['width'] );
 					} else {
-						// For default sizes set in options
+						// For default sizes set in options.
 						$sizes[ $s ]['width'] = get_option( "{$s}_size_w" );
 					}
 
 					if ( isset( $additional_image_sizes[ $s ]['height'] ) ) {
-						// For theme-added sizes
+						// For theme-added sizes.
 						$sizes[ $s ]['height'] = intval( $additional_image_sizes[ $s ]['height'] );
 					} else {
-						// For default sizes set in options
+						// For default sizes set in options.
 						$sizes[ $s ]['height'] = get_option( "{$s}_size_h" );
 					}
 
 					if ( isset( $additional_image_sizes[ $s ]['crop'] ) ) {
-						// For theme-added sizes
+						// For theme-added sizes.
 						$sizes[ $s ]['crop'] = intval( $additional_image_sizes[ $s ]['crop'] );
 					} else {
-						// For default sizes set in options
+						// For default sizes set in options.
 						$sizes[ $s ]['crop'] = get_option( "{$s}_crop" );
 					}
 
@@ -626,7 +626,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 */
 		public function metadata_error_fix( $data, $post_id ) {
 
-			// If it's a WP_Error regenerate metadata and save it
+			// If it's a WP_Error regenerate metadata and save it.
 			if ( is_wp_error( $data ) ) {
 				$data = wp_generate_attachment_metadata( $post_id, get_attached_file( $post_id ) );
 				wp_update_attachment_metadata( $post_id, $data );
@@ -673,7 +673,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				$width  = floatval( $metadata['width'] );
 				$height = floatval( $metadata['height'] );
 			} elseif ( $svg ) {
-				$xml = @simplexml_load_file( $svg ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				$xml = @simplexml_load_file( $svg ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Generic.PHP.NoSilencedErrors.Forbidden -- A file that doesn't parse returns false, which is handled below.
 
 				// Ensure the svg could be loaded.
 				if ( ! $xml ) {

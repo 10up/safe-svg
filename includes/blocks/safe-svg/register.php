@@ -151,7 +151,7 @@ function drop_unreadable_rendered_attachment_id( $response, $handler, $request )
 /**
  * Render callback method for the block.
  *
- * @param array $attributes The blocks attributes
+ * @param array $attributes The blocks attributes.
  *
  * @return string|\WP_Post[] The rendered block markup.
  */

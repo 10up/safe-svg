@@ -157,7 +157,7 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 		public function optimize() {
 			$svg_url       = filter_input( INPUT_GET, 'svg_url', FILTER_SANITIZE_URL );
 			$svg_id        = filter_input( INPUT_GET, 'svg_id', FILTER_SANITIZE_NUMBER_INT );
-			$attachment_id = ! empty( $svg_id ) ? $svg_id : attachment_url_to_postid( $svg_url );
+			$attachment_id = ! empty( $svg_id ) ? $svg_id : attachment_url_to_postid( $svg_url ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.attachment_url_to_postid_attachment_url_to_postid -- wpcom_vip_attachment_url_to_postid() only exists on VIP.
 
 			if (
 				empty( $_GET['optimized_svg'] ) ||
@@ -194,7 +194,7 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 				return;
 			}
 
-			file_put_contents( $svg_path, $sanitized ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $svg_path, $sanitized ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents -- Writes the attachment's own file in the uploads directory.
 
 			wp_die();
 		}

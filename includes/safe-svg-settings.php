@@ -66,7 +66,7 @@ class safe_svg_settings {
 	/**
 	 * Sanitizes roles before saving.
 	 *
-	 * @param array $roles The roles that we are attempting to save
+	 * @param array $roles The roles that we are attempting to save.
 	 *
 	 * @return array The sanitized roles array.
 	 */
