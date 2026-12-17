@@ -26,6 +26,8 @@ class safe_svg_settings {
 
 	/**
 	 * Custom option and settings
+	 *
+	 * @return void
 	 */
 	public function settings_init() {
 		register_setting( 'media', 'safe_svg_upload_roles', array( $this, 'sanitize_safe_svg_roles' ) );
@@ -66,9 +68,9 @@ class safe_svg_settings {
 	/**
 	 * Sanitizes roles before saving.
 	 *
-	 * @param array $roles The roles that we are attempting to save.
+	 * @param string[] $roles The roles that we are attempting to save.
 	 *
-	 * @return array The sanitized roles array.
+	 * @return string[] The sanitized roles array.
 	 */
 	public function sanitize_safe_svg_roles( $roles ) {
 		if ( ! is_array( $roles ) ) {
@@ -90,7 +92,7 @@ class safe_svg_settings {
 	/**
 	 * Get roles with upload capabilities.
 	 *
-	 * @return array An array of roles with the upload_files capability.
+	 * @return array<string, array<string, mixed>> An array of roles with the upload_files capability.
 	 */
 	public function get_upload_capable_roles() {
 		$all_roles    = get_editable_roles();
@@ -107,8 +109,8 @@ class safe_svg_settings {
 		 * @since 2.2.0
 		 *
 		 * @param array             $upload_roles The roles that can upload SVG files.
-		 * @param array             $all_roles All editable roles on the site.
-		 * @param safe_svg_settings $this The safe_svg_settings instance.
+		 * @param array             $all_roles    All editable roles on the site.
+		 * @param safe_svg_settings $instance     The safe_svg_settings instance.
 		 */
 		return apply_filters( 'safe_svg_upload_roles', $upload_roles, $all_roles, $this );
 	}
@@ -116,7 +118,9 @@ class safe_svg_settings {
 	/**
 	 * Settings section callback function.
 	 *
-	 * @param array $args The settings array, defining title, id, callback.
+	 * @param array<string, mixed> $args The settings array, defining title, id, callback.
+	 *
+	 * @return void
 	 */
 	public function safe_svg_settings_callback( $args ) {
 		?>
@@ -128,6 +132,8 @@ class safe_svg_settings {
 
 	/**
 	 * User role field callback function.
+	 *
+	 * @return void
 	 */
 	public function safe_svg_roles_cb() {
 		$upload_roles = (array) get_option( 'safe_svg_upload_roles', array() );
@@ -151,10 +157,10 @@ class safe_svg_settings {
 	/**
 	 * Update user role capability based on the settings.
 	 *
-	 * @param array $new_roles New user roles.
-	 * @param array $old_roles Old user roles.
+	 * @param string[] $new_roles New user roles.
+	 * @param string[] $old_roles Old user roles.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function update_capability( $new_roles, $old_roles ) {
 		$add_roles    = array_filter( array_diff( (array) $new_roles, (array) $old_roles ) );
@@ -185,6 +191,8 @@ class safe_svg_settings {
 
 	/**
 	 * Large SVG files field callback function.
+	 *
+	 * @return void
 	 */
 	public function safe_svg_large_svg_cb() {
 		?>

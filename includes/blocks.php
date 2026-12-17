@@ -42,9 +42,9 @@ function register_blocks() {
 /**
  * Filters the registered block categories.
  *
- * @param array $categories Registered categories.
+ * @param array<int, array<string, mixed>> $categories Registered categories.
  *
- * @return array Filtered categories.
+ * @return array<int, array<string, mixed>> Filtered categories.
  */
 function blocks_categories( $categories ) {
 	if ( ! is_array( $categories ) ) {

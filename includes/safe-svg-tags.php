@@ -15,7 +15,7 @@ class safe_svg_tags extends \enshrined\svgSanitize\data\AllowedTags {
 	/**
 	 * Returns an array of tags
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public static function getTags() {
 

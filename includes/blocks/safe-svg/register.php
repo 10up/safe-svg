@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Register the block
+ *
+ * @return void
  */
 function register() {
 	$n = function ( $function_name ) {
@@ -37,8 +39,8 @@ function register() {
  *
  * @since 2.5.1
  *
- * @param array $data Sanitized post data, about to be stored.
- * @return array The post data, with unreadable references removed.
+ * @param array<string, mixed> $data Sanitized post data, about to be stored.
+ * @return array<string, mixed> The post data, with unreadable references removed.
  */
 function drop_unreadable_attachment_ids( $data ) {
 	if ( ! get_current_user_id() ) {
@@ -67,9 +69,9 @@ function drop_unreadable_attachment_ids( $data ) {
  *
  * @since 2.5.1
  *
- * @param array $blocks  Parsed blocks.
- * @param bool  $changed Set to true when a reference is dropped. Passed by reference.
- * @return array The blocks, with unreadable references zeroed.
+ * @param array<int, array<string, mixed>> $blocks  Parsed blocks.
+ * @param bool                             $changed Set to true when a reference is dropped. Passed by reference.
+ * @return array<int, array<string, mixed>> The blocks, with unreadable references zeroed.
  */
 function without_unreadable_attachment_ids( $blocks, &$changed ) {
 	foreach ( $blocks as $index => $block ) {
@@ -101,8 +103,8 @@ function without_unreadable_attachment_ids( $blocks, &$changed ) {
  *
  * @since 2.5.1
  *
- * @param array            $handler Route handler used for the request.
- * @param \WP_REST_Request $request Request used to generate the response.
+ * @param array<string, mixed> $handler Route handler used for the request.
+ * @param \WP_REST_Request     $request Request used to generate the response.
  * @return bool True when this block is about to be rendered from request attributes.
  */
 function is_block_renderer_request( $handler, $request ): bool {
@@ -121,7 +123,7 @@ function is_block_renderer_request( $handler, $request ): bool {
  * @since 2.5.1
  *
  * @param \WP_REST_Response|\WP_HTTP_Response|\WP_Error|mixed $response Result to send to the client.
- * @param array                                               $handler  Route handler used for the request.
+ * @param array<string, mixed>                                $handler  Route handler used for the request.
  * @param \WP_REST_Request                                    $request  Request used to generate the response.
  * @return \WP_REST_Response|\WP_HTTP_Response|\WP_Error|mixed The response, unchanged.
  */
@@ -151,9 +153,9 @@ function drop_unreadable_rendered_attachment_id( $response, $handler, $request )
 /**
  * Render callback method for the block.
  *
- * @param array $attributes The blocks attributes.
+ * @param array<string, mixed> $attributes The blocks attributes.
  *
- * @return string|\WP_Post[] The rendered block markup.
+ * @return string The rendered block markup.
  */
 function render_block_callback( $attributes ) {
 	$attachment_id = isset( $attributes['imageID'] ) ? (int) $attributes['imageID'] : 0;
@@ -174,7 +176,7 @@ function render_block_callback( $attributes ) {
 	 *
 	 * Allows a user to adjust the inline svg wrapper class name.
 	 *
-	 * @param string The class name.
+	 * @param string $class_name The class name.
 	 *
 	 * @since 2.1.0
 	 */
@@ -238,7 +240,7 @@ function render_block_callback( $attributes ) {
 	 *
 	 * Allows a user to adjust the inline svg wrapper markup.
 	 *
-	 * @param string                The current wrapper markup.
+	 * @param string $markup        The current wrapper markup.
 	 * @param string $contents      The SVG contents.
 	 * @param string $class_name    The wrapper class name.
 	 * @param int    $attachment_id The ID of the attachment.

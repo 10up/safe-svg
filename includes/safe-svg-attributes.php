@@ -15,7 +15,7 @@ class safe_svg_attributes extends \enshrined\svgSanitize\data\AllowedAttributes 
 	/**
 	 * Returns an array of attributes
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public static function getAttributes() {
 
