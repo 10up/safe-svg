@@ -12,6 +12,10 @@ on:
 # Any needed permissions should be configured at the job level.
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   stale:
     name: Close stale issues

@@ -21,6 +21,10 @@ on:
 # Any needed permissions should be configured at the job level.
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     name: Validate

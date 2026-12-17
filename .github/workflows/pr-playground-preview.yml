@@ -14,6 +14,10 @@ on:
 # Any needed permissions should be configured at the job level.
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
 jobs:
   # Adds a button to the pull request description that opens the PR's zip in WordPress Playground.
   playground-details:
