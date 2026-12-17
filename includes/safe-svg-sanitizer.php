@@ -259,7 +259,7 @@ class Svg_Sanitizer {
 	 * @return bool
 	 */
 	public static function current_user_can_upload() {
-		$upload_roles = get_option( 'safe_svg_upload_roles', [] );
+		$upload_roles = get_option( 'safe_svg_upload_roles', array() );
 		$can_upload   = false;
 
 		if ( empty( $upload_roles ) ) {

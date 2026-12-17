@@ -48,7 +48,7 @@ function register_blocks() {
  */
 function blocks_categories( $categories ) {
 	if ( ! is_array( $categories ) ) {
-		$categories = [];
+		$categories = array();
 	}
 
 	return array_merge(
