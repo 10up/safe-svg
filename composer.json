@@ -34,42 +34,7 @@
 	},
 	"scripts": {
 		"format": "phpcbf --standard=phpcs.xml.dist",
-		"lint": "phpcs --standard=phpcs.xml.dist",
-		"pre-archive-cmd": [
-			"composer install --no-dev --no-interaction --no-progress --optimize-autoloader"
-		],
-		"post-archive-cmd": [
-			"composer install --no-interaction --no-progress"
-		]
-	},
-	"archive": {
-		"exclude": [
-			"/.distignore",
-			"/.github",
-			"/.gitignore",
-			"/.wordpress-org",
-			"/.wp-env.json",
-			"/.wp-env.override.json",
-			"/.wp-env.test.json",
-			"/.wp-env.test.override.json",
-			"/artifacts",
-			"/CHANGELOG.md",
-			"/CODE_OF_CONDUCT.md",
-			"/composer.json",
-			"/composer.lock",
-			"/CONTRIBUTING.md",
-			"/CREDITS.md",
-			"/eslint.config.mjs",
-			"/package-lock.json",
-			"/package.json",
-			"/phpcs.xml",
-			"/phpunit.xml.dist",
-			"/README.md",
-			"/release",
-			"/webpack.config.js",
-			"/node_modules",
-			"/tests"
-		]
+		"lint": "phpcs --standard=phpcs.xml.dist"
 	},
 	"minimum-stability": "dev",
 	"prefer-stable": true,

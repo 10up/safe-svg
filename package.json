@@ -45,9 +45,7 @@
     "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/safe-svg vendor/bin/phpunit -c phpunit.xml.dist",
     "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/safe-svg env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist",
     "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
-    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
-    "archive": "composer archive --file=safe-svg --format=zip",
-    "postarchive": "rm -rf safe-svg && unzip safe-svg.zip -d safe-svg && rm safe-svg.zip && zip -r safe-svg.zip safe-svg && rm -rf safe-svg"
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
