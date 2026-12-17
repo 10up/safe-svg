@@ -50,11 +50,11 @@
     "postarchive": "rm -rf safe-svg && unzip safe-svg.zip -d safe-svg && rm safe-svg.zip && zip -r safe-svg.zip safe-svg && rm -rf safe-svg"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@wordpress/e2e-test-utils-playwright": "3.3.0",
-    "@wordpress/env": "12.2.0",
-    "@wordpress/icons": "^11.4.0",
-    "@wordpress/scripts": "37.3.0"
+    "@playwright/test": "1.66.0",
+    "@wordpress/e2e-test-utils-playwright": "3.5.1",
+    "@wordpress/env": "12.4.1",
+    "@wordpress/icons": "21.2.1",
+    "@wordpress/scripts": "38.0.1"
   },
   "dependencies": {
     "classnames": "^2.5.1",
