@@ -149,7 +149,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 			add_filter( 'wp_get_attachment_image_src', array( $this, 'one_pixel_fix' ), 10, 4 );
 			add_filter( 'admin_post_thumbnail_html', array( $this, 'featured_image_fix' ), 10, 3 );
 			add_action( 'admin_enqueue_scripts', array( $this, 'load_custom_admin_style' ) );
-			add_action( 'get_image_tag', array( $this, 'get_image_tag_override' ), 10, 6 );
+			add_filter( 'get_image_tag', array( $this, 'get_image_tag_override' ), 10, 6 );
 			add_filter( 'wp_generate_attachment_metadata', array( $this, 'skip_svg_regeneration' ), 10, 2 );
 			add_filter( 'wp_get_attachment_metadata', array( $this, 'metadata_error_fix' ), 10, 2 );
 			add_filter( 'wp_calculate_image_srcset_meta', array( $this, 'disable_srcset' ), 10, 4 );
@@ -163,7 +163,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 * @return void
 		 */
 		public function allow_svg_from_upload() {
-			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) );
+			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) ); // phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.upload_mimes -- Adding SVG is the point; uploads are sanitized on the upload prefilters and wp_handle_upload.
 			add_filter( 'wp_check_filetype_and_ext', array( $this, 'fix_mime_type_svg' ), 75, 4 );
 		}
 
@@ -180,6 +180,8 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 
 		/**
 		 * Setup the blocks.
+		 *
+		 * @return void
 		 */
 		public function setup_blocks() {
 			// Setup blocks.
@@ -189,7 +191,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Allow SVG Uploads
 		 *
-		 * @param array $mimes Mime types keyed by the file extension regex corresponding to those types.
+		 * @param array<string, string> $mimes Mime types keyed by the file extension regex corresponding to those types.
 		 *
 		 * @return mixed
 		 */
@@ -207,10 +209,10 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 *
 		 * @thanks @lewiscowles
 		 *
-		 * @param array    $data     Values for the extension, mime type, and corrected filename.
-		 * @param string   $file     Full path to the file.
-		 * @param string   $filename The name of the file.
-		 * @param string[] $mimes    Array of mime types keyed by their file extension regex.
+		 * @param array<string, mixed>|null $data     Values for the extension, mime type, and corrected filename.
+		 * @param string                    $file     Full path to the file.
+		 * @param string                    $filename The name of the file.
+		 * @param string[]                  $mimes    Array of mime types keyed by their file extension regex.
 		 *
 		 * @return null
 		 */
@@ -243,13 +245,13 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Check if the file is an SVG, if so handle appropriately
 		 *
-		 * @param array $file An array of data for a single file.
+		 * @param array<string, mixed> $file An array of data for a single file.
 		 *
 		 * @return mixed
 		 */
 		public function check_for_svg( $file ) {
 
-			// Ensure we have a proper file path before processing
+			// Ensure we have a proper file path before processing.
 			if ( ! isset( $file['tmp_name'] ) ) {
 				return $file;
 			}
@@ -257,7 +259,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 			$file_name = isset( $file['name'] ) ? $file['name'] : '';
 
 			// Allow SVGs to be uploaded when this function runs.
-			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) );
+			add_filter( 'upload_mimes', array( $this, 'allow_svg' ) ); // phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.upload_mimes -- Adding SVG is the point; uploads are sanitized on the upload prefilters and wp_handle_upload.
 			add_filter( 'wp_check_filetype_and_ext', array( $this, 'fix_mime_type_svg' ), 75, 4 );
 
 			$wp_filetype = wp_check_filetype_and_ext( $file['tmp_name'], $file_name );
@@ -293,7 +295,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Sanitize an SVG after it has been written to the uploads directory.
 		 *
-		 * @param array $upload {
+		 * @param array<string, mixed> $upload {
 		 *     Array of upload data.
 		 *
 		 *     @type string $file  Filename of the newly-uploaded file.
@@ -301,7 +303,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 *     @type string $type  Mime type of the newly-uploaded file.
 		 * }
 		 *
-		 * @return array
+		 * @return array<string, mixed>
 		 */
 		public function sanitize_uploaded_svg( $upload ) {
 			if ( ! is_array( $upload ) || isset( $upload['error'] ) || empty( $upload['file'] ) ) {
@@ -358,7 +360,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 * @return bool|int
 		 */
 		protected function sanitize( $file ) {
-			$dirty = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$dirty = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Reads the local uploaded file, never a URL.
 
 			if ( false === $dirty ) {
 				return false;
@@ -377,7 +379,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				$clean = gzencode( $clean );
 			}
 
-			file_put_contents( $file, $clean ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $file, $clean ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents -- Writes back the uploaded file being sanitized.
 
 			return true;
 		}
@@ -398,11 +400,11 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Filters the attachment data prepared for JavaScript to add the sizes array to the response
 		 *
-		 * @param array      $response Array of prepared attachment data.
-		 * @param int|object $attachment Attachment ID or object.
-		 * @param array      $meta Array of attachment meta data.
+		 * @param array<string, mixed> $response   Array of prepared attachment data.
+		 * @param \WP_Post             $attachment Attachment object.
+		 * @param array<string, mixed> $meta       Array of attachment meta data.
 		 *
-		 * @return array
+		 * @return array<string, mixed>
 		 */
 		public function fix_admin_preview( $response, $attachment, $meta ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- legacy
 
@@ -414,13 +416,15 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				}
 
 				$possible_sizes = apply_filters(
-					'image_size_names_choose',
+					'image_size_names_choose', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied the way wp-admin/includes/media.php applies it.
+					// phpcs:disable WordPress.WP.I18n.MissingArgDomain -- Core's own size labels, translated by core.
 					array(
 						'full'      => __( 'Full Size' ),
 						'thumbnail' => __( 'Thumbnail' ),
 						'medium'    => __( 'Medium' ),
 						'large'     => __( 'Large' ),
 					)
+					// phpcs:enable WordPress.WP.I18n.MissingArgDomain
 				);
 
 				$sizes = array();
@@ -453,17 +457,17 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 * Filters the image src result.
 		 * If the image size doesn't exist, set a default size of 100 for width and height
 		 *
-		 * @param array|false  $image Either array with src, width & height, icon src, or false.
-		 * @param int          $attachment_id Image attachment ID.
-		 * @param string|array $size Size of image. Image size or array of width and height values
-		 *                                    (in that order). Default 'thumbnail'.
-		 * @param bool         $icon Whether the image should be treated as an icon. Default false.
+		 * @param array<int, mixed>|false $image         Either array with src, width & height, icon src, or false.
+		 * @param int                     $attachment_id Image attachment ID.
+		 * @param string|int[]            $size          Size of image. Image size or array of width and height values
+		 *                                               (in that order). Default 'thumbnail'.
+		 * @param bool                    $icon          Whether the image should be treated as an icon. Default false.
 		 *
-		 * @return array
+		 * @return array<int, mixed>|false
 		 */
 		public function one_pixel_fix( $image, $attachment_id, $size, $icon ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- legacy
 			if ( get_post_mime_type( $attachment_id ) === 'image/svg+xml' ) {
-				$dimensions = $this->svg_dimensions( $attachment_id, $size );
+				$dimensions = $this->svg_dimensions( $attachment_id );
 
 				if ( $dimensions ) {
 					$image[1] = $dimensions['width'];
@@ -498,6 +502,8 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 
 		/**
 		 * Load our custom CSS sheet.
+		 *
+		 * @return void
 		 */
 		public function load_custom_admin_style() {
 			wp_enqueue_style( 'safe-svg-css', plugins_url( 'assets/safe-svg.css', __FILE__ ), array(), SAFE_SVG_VERSION );
@@ -506,12 +512,12 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Override the default height and width string on an SVG
 		 *
-		 * @param string       $html HTML content for the image.
-		 * @param int          $id Attachment ID.
-		 * @param string       $alt Alternate text.
+		 * @param string       $html  HTML content for the image.
+		 * @param int          $id    Attachment ID.
+		 * @param string       $alt   Alternate text.
 		 * @param string       $title Attachment title.
 		 * @param string       $align Part of the class name for aligning the image.
-		 * @param string|array $size Size of image. Image size or array of width and height values (in that order).
+		 * @param string|int[] $size  Size of image. Image size or array of width and height values (in that order).
 		 *                            Default 'medium'.
 		 *
 		 * @return mixed
@@ -548,8 +554,8 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Skip regenerating SVGs
 		 *
-		 * @param array $metadata      An array of attachment meta data.
-		 * @param int   $attachment_id Attachment Id to process.
+		 * @param array<string, mixed> $metadata      An array of attachment meta data.
+		 * @param int                  $attachment_id Attachment Id to process.
 		 *
 		 * @return mixed Metadata for attachment.
 		 */
@@ -559,7 +565,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				$additional_image_sizes = wp_get_additional_image_sizes();
 				$svg_path               = get_attached_file( $attachment_id );
 				$upload_dir             = wp_upload_dir();
-				// get the path relative to /uploads/ - found no better way:
+				// Get the path relative to /uploads/ - found no better way.
 				$relative_path = str_replace( trailingslashit( $upload_dir['basedir'] ), '', $svg_path );
 				$filename      = basename( $svg_path );
 
@@ -575,9 +581,9 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 					'file'   => $relative_path,
 				);
 
-				// Might come handy to create the sizes array too - But it's not needed for this workaround! Always links to original svg-file => Hey, it's a vector graphic! ;)
+				// Might come handy to create the sizes array too - But it's not needed for this workaround! Always links to original svg-file => Hey, it's a vector graphic!
 				$sizes = array();
-				foreach ( get_intermediate_image_sizes() as $s ) {
+				foreach ( get_intermediate_image_sizes() as $s ) { // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.get_intermediate_image_sizes_get_intermediate_image_sizes -- Not a VIP plugin; fills in size metadata for SVGs.
 					$sizes[ $s ] = array(
 						'width'  => '',
 						'height' => '',
@@ -585,26 +591,26 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 					);
 
 					if ( isset( $additional_image_sizes[ $s ]['width'] ) ) {
-						// For theme-added sizes
+						// For theme-added sizes.
 						$sizes[ $s ]['width'] = intval( $additional_image_sizes[ $s ]['width'] );
 					} else {
-						// For default sizes set in options
+						// For default sizes set in options.
 						$sizes[ $s ]['width'] = get_option( "{$s}_size_w" );
 					}
 
 					if ( isset( $additional_image_sizes[ $s ]['height'] ) ) {
-						// For theme-added sizes
+						// For theme-added sizes.
 						$sizes[ $s ]['height'] = intval( $additional_image_sizes[ $s ]['height'] );
 					} else {
-						// For default sizes set in options
+						// For default sizes set in options.
 						$sizes[ $s ]['height'] = get_option( "{$s}_size_h" );
 					}
 
 					if ( isset( $additional_image_sizes[ $s ]['crop'] ) ) {
-						// For theme-added sizes
+						// For theme-added sizes.
 						$sizes[ $s ]['crop'] = intval( $additional_image_sizes[ $s ]['crop'] );
 					} else {
-						// For default sizes set in options
+						// For default sizes set in options.
 						$sizes[ $s ]['crop'] = get_option( "{$s}_crop" );
 					}
 
@@ -620,13 +626,15 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Filters the attachment meta data.
 		 *
-		 * @param array|bool $data Array of meta data for the given attachment, or false
-		 *                            if the object does not exist.
-		 * @param int        $post_id Attachment ID.
+		 * @param array<string, mixed>|false $data    Array of meta data for the given attachment, or false
+		 *                                            if the object does not exist.
+		 * @param int                        $post_id Attachment ID.
+		 *
+		 * @return array<string, mixed>|false
 		 */
 		public function metadata_error_fix( $data, $post_id ) {
 
-			// If it's a WP_Error regenerate metadata and save it
+			// If it's a WP_Error regenerate metadata and save it.
 			if ( is_wp_error( $data ) ) {
 				$data = wp_generate_attachment_metadata( $post_id, get_attached_file( $post_id ) );
 				wp_update_attachment_metadata( $post_id, $data );
@@ -640,7 +648,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		 *
 		 * @param integer $attachment_id The attachment ID of the SVG being processed.
 		 *
-		 * @return array|bool
+		 * @return array<string, mixed>|false
 		 */
 		protected function svg_dimensions( $attachment_id ) {
 			/**
@@ -649,8 +657,8 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 			 * This filter allows you to implement your own sizing. By returning a non-false
 			 * value, it will short-circuit this function and return your set value.
 			 *
-			 * @param boolean Default value of the filter.
-			 * @param integer $attachment_id The attachment ID of the SVG being processed.
+			 * @param array|false $dimensions    Default value of the filter.
+			 * @param int         $attachment_id The attachment ID of the SVG being processed.
 			 *
 			 * @return array|false An array of SVG dimensions and orientation or false.
 			 */
@@ -673,7 +681,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 				$width  = floatval( $metadata['width'] );
 				$height = floatval( $metadata['height'] );
 			} elseif ( $svg ) {
-				$xml = @simplexml_load_file( $svg ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				$xml = @simplexml_load_file( $svg ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Generic.PHP.NoSilencedErrors.Forbidden -- A file that doesn't parse returns false, which is handled below.
 
 				// Ensure the svg could be loaded.
 				if ( ! $xml ) {
@@ -690,7 +698,7 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 					}
 				}
 
-				if ( isset( $attributes->width, $attributes->height ) && is_numeric( (float) $attributes->width ) && is_numeric( (float) $attributes->height ) && ! $this->str_ends_with( (string) $attributes->width, '%' ) && ! $this->str_ends_with( (string) $attributes->height, '%' ) ) {
+				if ( isset( $attributes->width, $attributes->height ) && ! $this->str_ends_with( (string) $attributes->width, '%' ) && ! $this->str_ends_with( (string) $attributes->height, '%' ) ) {
 					$attr_width  = floatval( $attributes->width );
 					$attr_height = floatval( $attributes->height );
 				}
@@ -754,15 +762,17 @@ if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 		/**
 		 * Disable the creation of srcset on SVG images.
 		 *
-		 * @param array  $image_meta The image meta data.
-		 * @param int[]  $size_array {
+		 * @param array<string, mixed> $image_meta The image meta data.
+		 * @param int[]                $size_array {
 		 *     An array of requested width and height values.
 		 *
 		 *     @type int $0 The width in pixels.
 		 *     @type int $1 The height in pixels.
 		 * }
-		 * @param string $image_src     The 'src' of the image.
-		 * @param int    $attachment_id The image attachment ID.
+		 * @param string               $image_src     The 'src' of the image.
+		 * @param int                  $attachment_id The image attachment ID.
+		 *
+		 * @return array<string, mixed>
 		 */
 		public function disable_srcset( $image_meta, $size_array, $image_src, $attachment_id ) {
 			if ( $attachment_id && 'image/svg+xml' === get_post_mime_type( $attachment_id ) && is_array( $image_meta ) ) {
