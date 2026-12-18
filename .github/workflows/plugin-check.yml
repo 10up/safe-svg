@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: write # The action posts its results as a PR comment.
     timeout-minutes: 20
 
     steps:
