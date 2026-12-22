@@ -1,8 +1,6 @@
 === Safe SVG ===
 Contributors:      10up, enshrined, jeffpaul
 Tags:              svg, security, media, vector, mime
-Requires at least: 7.0
-Requires PHP:      8.2
 Tested up to:      7.2
 Stable tag:        2.5.2
 License:           GPL-2.0-or-later
