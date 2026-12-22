@@ -31,7 +31,7 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 		 * The class constructor.
 		 */
 		public function __construct() {
-			add_action( 'init', [ $this, 'init' ] );
+			add_action( 'init', array( $this, 'init' ) );
 		}
 
 		/**
@@ -44,8 +44,8 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 				return;
 			}
 
-			add_action( 'admin_enqueue_scripts', [ $this, 'enqueues' ] );
-			add_action( 'wp_ajax_safe_svg_optimize', [ $this, 'optimize' ] );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueues' ) );
+			add_action( 'wp_ajax_safe_svg_optimize', array( $this, 'optimize' ) );
 		}
 
 		/**
@@ -96,9 +96,9 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 			 */
 			return apply_filters(
 				'safe_svg_svgo_params',
-				[
+				array(
 					'multipass' => true,
-				]
+				)
 			);
 		}
 
@@ -110,13 +110,13 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 		 * @return void
 		 */
 		public function enqueues( $hook ) {
-			$allowed_hooks = [
+			$allowed_hooks = array(
 				'options-media.php',
 				'post.php',
 				'post-new.php',
 				'upload.php',
 				'media-new.php',
-			];
+			);
 
 			if ( ! in_array( $hook, $allowed_hooks, true ) ) {
 				return;
@@ -125,18 +125,18 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 			wp_enqueue_script(
 				'safe-svg-admin-scripts',
 				SAFE_SVG_PLUGIN_URL . 'dist/safe-svg-admin.js',
-				[ 'wp-data', 'wp-editor', 'utils' ],
+				array( 'wp-data', 'wp-editor', 'utils' ),
 				SAFE_SVG_VERSION,
 				true
 			);
 
 			$params = wp_json_encode(
-				[
+				array(
 					'ajaxUrl'    => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
 					'svgoParams' => $this->svgo_params(),
 					'nonce'      => wp_create_nonce( $this->nonce_name ),
 					'context'    => $hook,
-				]
+				)
 			);
 
 			wp_add_inline_script(
@@ -157,7 +157,7 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 		public function optimize() {
 			$svg_url       = filter_input( INPUT_GET, 'svg_url', FILTER_SANITIZE_URL );
 			$svg_id        = filter_input( INPUT_GET, 'svg_id', FILTER_SANITIZE_NUMBER_INT );
-			$attachment_id = ! empty( $svg_id ) ? $svg_id : attachment_url_to_postid( $svg_url );
+			$attachment_id = ! empty( $svg_id ) ? $svg_id : attachment_url_to_postid( $svg_url ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.attachment_url_to_postid_attachment_url_to_postid -- wpcom_vip_attachment_url_to_postid() only exists on VIP.
 
 			if (
 				empty( $_GET['optimized_svg'] ) ||
@@ -194,7 +194,7 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 				return;
 			}
 
-			file_put_contents( $svg_path, $sanitized ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $svg_path, $sanitized ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents -- Writes the attachment's own file in the uploads directory.
 
 			wp_die();
 		}

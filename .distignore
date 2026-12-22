@@ -19,7 +19,8 @@ eslint.config.mjs
 LICENSE.md
 package-lock.json
 package.json
-phpcs.xml
+phpcs.xml.dist
+phpstan.neon.dist
 phpunit.xml.dist
 README.md
 webpack.config.js

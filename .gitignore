@@ -1,13 +1,23 @@
-# Directories
-vendor
-.DS_Store
-node_modules
-dist
-/artifacts
-/release
+# Dependencies
+/node_modules/
+/vendor/
 
-# Files
-safe-svg.zip
+# Build output
+/dist/
+
+# Release packages
+/release/
+/safe-svg.zip
+
+# Test output
+/artifacts/
+/tests/_output/*
+!/tests/_output/.gitkeep
 .phpunit.result.cache
+
+# Local overrides
 .wp-env.override.json
 .wp-env.test.override.json
+
+# OS files
+.DS_Store
