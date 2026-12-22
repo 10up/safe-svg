@@ -112,6 +112,22 @@ class UploadTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * A non-SVG file uploaded with an .svg extension is refused with the
+	 * sanitization error instead of raising an uncaught exception.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_non_svg_file_with_svg_extension_is_refused(): void {
+		$this->log_in_as( 'administrator' );
+
+		$before = $this->uploaded_svgs();
+		$result = $this->sideload_contents( '<html><body><script>alert(1)</script></body></html>', 'faux.svg' );
+
+		$this->assertArrayHasKey( 'error', $result );
+		$this->assertSame( $before, $this->uploaded_svgs() );
+	}
+
+	/**
 	 * A user without `upload_files` gets the SVG-specific error and nothing is stored.
 	 *
 	 * @since x.x.x

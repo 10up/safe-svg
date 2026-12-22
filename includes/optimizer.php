@@ -188,7 +188,7 @@ if ( ! class_exists( '\SafeSVG\Optimizer' ) ) {
 			}
 
 			$maybe_dirty = stripcslashes( $_GET['optimized_svg'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-			$sanitized   = Svg_Sanitizer::configure()->sanitize( $maybe_dirty );
+			$sanitized   = Svg_Sanitizer::sanitize_markup( $maybe_dirty );
 
 			if ( empty( $sanitized ) ) {
 				return;
