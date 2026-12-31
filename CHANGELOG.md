@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased] - TBD
 
+### Fixed
+- Uploading a non-SVG file with an `.svg` extension no longer raises an uncaught `LogicException`; the file is refused with the existing sanitization error message ([#340](https://github.com/10up/safe-svg/issues/340)).
+
 ## [2.5.2] - 2026-10-26
 **This is a security release, it is recommended to upgrade immediately.**
 

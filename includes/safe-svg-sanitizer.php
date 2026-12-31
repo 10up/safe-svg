@@ -173,7 +173,16 @@ class Svg_Sanitizer {
 			}
 		}
 
-		$clean = self::configure()->sanitize( $dirty );
+		try {
+			$clean = self::configure()->sanitize( $dirty );
+		} catch ( \Throwable $e ) {
+			// The sanitizer throws (e.g. LogicException: "Got 0 svg elements,
+			// expected exactly one") when the input is not an SVG document at
+			// all, such as an HTML error page saved with an .svg extension.
+			// Treat that the same as any other unsanitizable input instead of
+			// letting it bubble up as a fatal error during upload.
+			return false;
+		}
 
 		if ( false === $clean || '' === $clean ) {
 			return false;

@@ -211,6 +211,20 @@ class SanitizerTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * Markup that is not an SVG document is refused, not thrown.
+	 *
+	 * The underlying sanitizer throws a LogicException when the input does
+	 * not contain exactly one <svg> element; sanitize_markup() must turn
+	 * that into a plain false so callers can reject the upload gracefully.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_non_svg_markup_is_refused(): void {
+		$this->assertFalse( Svg_Sanitizer::sanitize_markup( '<html><body><script>alert(1)</script></body></html>' ) );
+		$this->assertFalse( Svg_Sanitizer::sanitize_markup( 'this is not xml at all' ) );
+	}
+
+	/**
 	 * Elements that aren't on the allowlist are removed.
 	 *
 	 * @since x.x.x
