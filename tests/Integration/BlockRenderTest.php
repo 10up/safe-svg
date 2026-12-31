@@ -9,6 +9,7 @@
 namespace SafeSvg\Tests\Integration;
 
 use SafeSvg\Blocks\SafeSvgBlock as Block;
+use SafeSvg\Svg_Sanitizer;
 
 /**
  * Covers the block's render callback: sanitizing the SVG, isolating SVGs that
@@ -310,6 +311,55 @@ class BlockRenderTest extends SafeSvgTestCase {
 		$attachment_id = $this->create_attachment( $path, 'image/png' );
 
 		$this->assertSame( '', $this->render_attachment( $attachment_id ) );
+	}
+
+	/**
+	 * The XML declaration stays out of the page, whether or not the file has one.
+	 *
+	 * @since x.x.x
+	 *
+	 * @dataProvider data_xml_declaration_fixtures
+	 *
+	 * @param string $fixture File name within tests/Integration/fixtures.
+	 */
+	public function test_markup_has_no_xml_declaration( string $fixture ): void {
+		$markup = $this->render( $fixture );
+
+		$this->assertStringNotContainsString( '<?xml', $markup );
+		$this->assertStringContainsString( '<svg', $markup );
+	}
+
+	/**
+	 * Data provider for test_markup_has_no_xml_declaration.
+	 *
+	 * @since x.x.x
+	 *
+	 * @return array[] Data provider.
+	 */
+	public static function data_xml_declaration_fixtures(): array {
+		return array(
+			'file with a declaration'    => array( 'clean.svg' ),
+			'file without a declaration' => array( 'no-xml-declaration.svg' ),
+		);
+	}
+
+	/**
+	 * Markup served from the cache has no XML declaration either.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_cached_markup_has_no_xml_declaration(): void {
+		$svg           = '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg">' . str_repeat( '<rect width="1" height="1"/>', 400 ) . '</svg>';
+		$attachment_id = $this->create_attachment( $this->write_upload( $svg, 'large.svg' ) );
+
+		$first  = $this->render_attachment( $attachment_id );
+		$cached = get_post_meta( $attachment_id, Svg_Sanitizer::CACHE_META_KEY, true );
+		$second = $this->render_attachment( $attachment_id );
+
+		$this->assertNotEmpty( $cached, 'the file is large enough to be cached' );
+		$this->assertStringNotContainsString( '<?xml', $first );
+		$this->assertStringNotContainsString( '<?xml', $second );
+		$this->assertStringContainsString( '<svg', $second );
 	}
 
 	/**

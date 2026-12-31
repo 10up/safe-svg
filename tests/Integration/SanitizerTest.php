@@ -211,6 +211,31 @@ class SanitizerTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * The XML declaration can be left out, for markup that goes inside HTML.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_xml_declaration_can_be_removed(): void {
+		$clean = Svg_Sanitizer::sanitize_markup( $this->fixture_contents( 'clean.svg' ), true );
+
+		$this->assertIsString( $clean );
+		$this->assertStringNotContainsString( '<?xml', $clean );
+		$this->assertStringContainsString( '<svg', $clean );
+	}
+
+	/**
+	 * By default the declaration is kept, as in files rewritten on upload.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_xml_declaration_is_kept_by_default(): void {
+		$clean = Svg_Sanitizer::sanitize_markup( $this->fixture_contents( 'clean.svg' ) );
+
+		$this->assertIsString( $clean );
+		$this->assertStringStartsWith( '<?xml', $clean );
+	}
+
+	/**
 	 * Elements that aren't on the allowlist are removed.
 	 *
 	 * @since x.x.x

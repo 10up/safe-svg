@@ -142,10 +142,12 @@ class Svg_Sanitizer {
 	 *
 	 * @since 2.5.1
 	 *
-	 * @param string $dirty Raw SVG markup, optionally gzip-compressed.
+	 * @param string $dirty          Raw SVG markup, optionally gzip-compressed.
+	 * @param bool   $remove_xml_tag Since x.x.x. Whether to leave out the XML
+	 *                               declaration, for markup placed inside HTML.
 	 * @return string|false Clean SVG markup, or false on failure.
 	 */
-	public static function sanitize_markup( $dirty ) {
+	public static function sanitize_markup( $dirty, $remove_xml_tag = false ) {
 		if ( ! is_string( $dirty ) || '' === $dirty ) {
 			return false;
 		}
@@ -173,7 +175,10 @@ class Svg_Sanitizer {
 			}
 		}
 
-		$clean = self::configure()->sanitize( $dirty );
+		$sanitizer = self::configure();
+		$sanitizer->removeXMLTag( (bool) $remove_xml_tag );
+
+		$clean = $sanitizer->sanitize( $dirty );
 
 		if ( false === $clean || '' === $clean ) {
 			return false;
@@ -367,7 +372,7 @@ class Svg_Sanitizer {
 			);
 		}
 
-		$clean = self::sanitize_markup( $dirty );
+		$clean = self::sanitize_markup( $dirty, true );
 
 		if ( false === $clean ) {
 			return new \WP_Error(
