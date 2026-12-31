@@ -112,6 +112,21 @@ class UploadTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * A file with an .svg name but no SVG root is refused and nothing is stored.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_uploaded_file_without_an_svg_root_is_refused(): void {
+		$this->log_in_as( 'administrator' );
+
+		$before = $this->uploaded_svgs();
+		$result = $this->sideload( 'nonSvgTestOne.svg' );
+
+		$this->assertSame( "Sorry, this file couldn't be sanitized so for security reasons wasn't uploaded", $result['error'] );
+		$this->assertSame( $before, $this->uploaded_svgs() );
+	}
+
+	/**
 	 * A user without `upload_files` gets the SVG-specific error and nothing is stored.
 	 *
 	 * @since x.x.x

@@ -125,6 +125,27 @@ class SanitizerTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * Markup without an SVG root is refused.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_markup_without_an_svg_root_is_refused(): void {
+		$this->assertFalse( Svg_Sanitizer::sanitize_markup( $this->fixture_contents( 'nonSvgTestOne.svg' ) ) );
+	}
+
+	/**
+	 * An attachment stored as an SVG whose contents have no SVG root is refused.
+	 *
+	 * @since x.x.x
+	 */
+	public function test_svg_attachment_without_an_svg_root_is_refused(): void {
+		$result = Svg_Sanitizer::from_attachment( $this->create_svg_attachment( 'nonSvgTestOne.svg' ) );
+
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( 'safe_svg_sanitize_failed', $result->get_error_code() );
+	}
+
+	/**
 	 * An attachment whose file is gone is refused.
 	 *
 	 * @since x.x.x
