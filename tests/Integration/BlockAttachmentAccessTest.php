@@ -126,6 +126,46 @@ class BlockAttachmentAccessTest extends SafeSvgTestCase {
 	}
 
 	/**
+	 * An unreadable attachment is dropped whatever whitespace the delimiter uses.
+	 *
+	 * @since x.x.x
+	 *
+	 * @dataProvider data_nonstandard_delimiters
+	 *
+	 * @param string $markup Block markup with a %s placeholder for the attributes.
+	 */
+	public function test_save_drops_attachment_with_nonstandard_delimiter( string $markup ): void {
+		$attachment_id = $this->create_private_svg_attachment();
+
+		// KSES re-serializes blocks and normalizes the delimiter, so only a user
+		// with unfiltered_html reaches the filter with the original markup. The
+		// capability is added before logging in, so kses_init() sees it.
+		$user_id = self::factory()->user->create( array( 'role' => 'author' ) );
+		get_user_by( 'id', $user_id )->add_cap( 'unfiltered_html' );
+		wp_set_current_user( $user_id );
+
+		$content = sprintf( $markup, '{"imageID":' . $attachment_id . '}' );
+
+		$this->assertSame( $this->block( 0 ), $this->save( $content ) );
+	}
+
+	/**
+	 * Data provider for test_save_drops_attachment_with_nonstandard_delimiter.
+	 *
+	 * @since x.x.x
+	 *
+	 * @return array[] Data provider.
+	 */
+	public static function data_nonstandard_delimiters(): array {
+		return array(
+			'tab after comment opener' => array( "<!--\twp:safe-svg/svg-icon %s /-->" ),
+			'two spaces after opener'  => array( '<!--  wp:safe-svg/svg-icon %s /-->' ),
+			'newline after opener'     => array( "<!--\nwp:safe-svg/svg-icon %s /-->" ),
+			'tab after block name'     => array( "<!-- wp:safe-svg/svg-icon\t%s /-->" ),
+		);
+	}
+
+	/**
 	 * An attachment the saving user can read is kept.
 	 *
 	 * @since x.x.x

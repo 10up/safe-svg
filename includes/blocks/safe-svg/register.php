@@ -47,7 +47,9 @@ function drop_unreadable_attachment_ids( $data ) {
 
 	$content = wp_unslash( $data['post_content'] );
 
-	if ( empty( $content ) || ! has_block( 'safe-svg/svg-icon', $content ) ) {
+	// has_block() only matches the exact "<!-- wp:name " form, but parse_blocks()
+	// also accepts other whitespace in a block delimiter, such as tabs or newlines.
+	if ( empty( $content ) || ! str_contains( $content, 'wp:safe-svg/svg-icon' ) ) {
 		return $data;
 	}
 
