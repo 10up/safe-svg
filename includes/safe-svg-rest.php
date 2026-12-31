@@ -29,6 +29,8 @@ class Rest {
 	 * Register REST routes.
 	 *
 	 * @since 2.5.1
+	 *
+	 * @return void
 	 */
 	public function register_routes() {
 		register_rest_route(

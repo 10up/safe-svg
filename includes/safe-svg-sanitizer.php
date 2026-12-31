@@ -166,7 +166,7 @@ class Svg_Sanitizer {
 			// gzdecode() treats 0 as unlimited so we enforce 1 as our minimum.
 			$max_size = max( 1, $max_size );
 
-			$dirty = @gzdecode( $dirty, $max_size ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$dirty = @gzdecode( $dirty, $max_size ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Generic.PHP.NoSilencedErrors.Forbidden -- Invalid or oversized gzip data returns false, which is handled below.
 
 			if ( false === $dirty ) {
 				return false;
@@ -259,7 +259,7 @@ class Svg_Sanitizer {
 	 * @return bool
 	 */
 	public static function current_user_can_upload() {
-		$upload_roles = get_option( 'safe_svg_upload_roles', [] );
+		$upload_roles = get_option( 'safe_svg_upload_roles', array() );
 		$can_upload   = false;
 
 		if ( empty( $upload_roles ) ) {
@@ -356,7 +356,7 @@ class Svg_Sanitizer {
 			}
 		}
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Reads a local attachment file, never a URL.
 		$dirty = file_get_contents( $path );
 
 		if ( false === $dirty || '' === $dirty ) {

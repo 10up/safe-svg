@@ -36,24 +36,23 @@
     "start": "wp-scripts start",
     "build": "wp-scripts build",
     "lint:js": "wp-scripts lint-js includes assets/js tests/e2e",
-    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
-    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
+    "lint:js:fix": "wp-scripts lint-js includes assets/js tests/e2e --fix",
+    "lint:css": "wp-scripts lint-style 'assets/**/*.css' 'includes/**/*.scss'",
+    "lint:css:fix": "wp-scripts lint-style 'assets/**/*.css' 'includes/**/*.scss' --fix",
+    "wp-env": "wp-env",
+    "wp-env:cli": "wp-env run cli --env-cwd=wp-content/plugins/safe-svg",
+    "wp-env:test": "wp-env --config=.wp-env.test.json",
     "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/safe-svg vendor/bin/phpunit -c phpunit.xml.dist",
     "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/safe-svg env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist",
-    "env": "wp-env",
-    "env:start": "wp-env start",
-    "env:stop": "wp-env stop",
-    "wp-env": "wp-env",
-    "wp-env:test": "wp-env --config=.wp-env.test.json",
-    "archive": "composer archive --file=safe-svg --format=zip",
-    "postarchive": "rm -rf safe-svg && unzip safe-svg.zip -d safe-svg && rm safe-svg.zip && zip -r safe-svg.zip safe-svg && rm -rf safe-svg"
+    "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@wordpress/e2e-test-utils-playwright": "3.3.0",
-    "@wordpress/env": "12.2.0",
-    "@wordpress/icons": "^11.4.0",
-    "@wordpress/scripts": "37.3.0"
+    "@playwright/test": "1.66.0",
+    "@wordpress/e2e-test-utils-playwright": "3.5.1",
+    "@wordpress/env": "12.4.1",
+    "@wordpress/icons": "21.2.1",
+    "@wordpress/scripts": "38.0.1"
   },
   "dependencies": {
     "classnames": "^2.5.1",

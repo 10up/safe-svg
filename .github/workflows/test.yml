@@ -7,8 +7,10 @@ on:
   pull_request:
     types: [ opened, synchronize, reopened ]
 
-# Cancel superseded runs on the same PR.
+# Cancels all previous workflow runs for pull requests that have not completed.
 concurrency:
+  # The concurrency group contains the workflow name and the branch name for pull requests
+  # or the commit hash for any other events.
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
   cancel-in-progress: true
 
@@ -17,9 +19,131 @@ concurrency:
 permissions: {}
 
 jobs:
+  # PHP coding standards, including PHP compatibility (phpcs.xml.dist).
+  # Violations are reported inline with annotations.
+  phpcs:
+    name: PHPCS
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The plugin's minimum PHP.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: cs2pr
+
+      # Clears the PHPCS cache at least once a week.
+      - name: Get last Monday's date
+        id: get-date
+        run: echo "date=$(/bin/date -u --date='last Mon' "+%F")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache PHPCS scan cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/_output/phpcs-cache.json
+          key: ${{ runner.os }}-date-${{ steps.get-date.outputs.date }}-phpcs-cache-${{ hashFiles('composer.lock', 'phpcs.xml.dist') }}
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Run PHPCS
+        id: phpcs
+        run: composer lint -- --report-full --report-checkstyle=./tests/_output/phpcs-report.xml
+
+      - name: Show PHPCS results in PR
+        if: ${{ always() && steps.phpcs.outcome == 'failure' }}
+        run: cs2pr ./tests/_output/phpcs-report.xml
+
+  # PHP static analysis.
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The plugin's minimum PHP.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: cs2pr
+
+      # Clears the PHPStan result cache at least once a week.
+      - name: Get last Monday's date
+        id: get-date
+        run: echo "date=$(/bin/date -u --date='last Mon' "+%F")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore PHPStan result cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/_output/phpstan # tmpDir in phpstan.neon.dist.
+          key: phpstan-result-cache-${{ runner.os }}-date-${{ steps.get-date.outputs.date }}-${{ github.run_id }}
+          restore-keys: |
+            phpstan-result-cache-${{ runner.os }}-date-${{ steps.get-date.outputs.date }}-
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Run PHPStan
+        run: composer phpstan -- --no-progress --error-format=checkstyle | cs2pr
+
+      - name: Save PHPStan result cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() }}
+        with:
+          path: tests/_output/phpstan
+          key: phpstan-result-cache-${{ runner.os }}-date-${{ steps.get-date.outputs.date }}-${{ github.run_id }}
+
+  # JavaScript and CSS coding standards.
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint:js
+
+      - name: Run Stylelint
+        run: npm run lint:css
+
   phpunit:
     name: PHP ${{ matrix.php }} / WP ${{ matrix.wp }}${{ matrix.multisite && ' multisite' || '' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     timeout-minutes: 30
@@ -52,7 +176,7 @@ jobs:
 
       # Same PHP on the runner as in the container, so Composer resolves for it.
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none
@@ -88,17 +212,17 @@ jobs:
       - name: Run PHPUnit
         run: npm run ${{ matrix.multisite && 'test:php:multisite' || 'test:php' }}
 
-  # The release package (.gitattributes export-ignore), as the deploy workflow ships it.
+  # The release package (.distignore), as the deploy workflow ships it.
   build:
-    name: Build release zip
+    name: Build plugin zip
     permissions:
       contents: read
-    uses: ./.github/workflows/build-release-zip.yml
+    uses: ./.github/workflows/build-plugin-zip.yml
 
   e2e:
     name: E2E / WP ${{ matrix.wp }}
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     timeout-minutes: 40
