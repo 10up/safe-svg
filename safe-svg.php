@@ -112,6 +112,9 @@ require __DIR__ . '/includes/optimizer.php';
 new Rest();
 new \SafeSVG\Optimizer();
 
+// Declare that Safe SVG does not set cookies or collect visitor data.
+add_filter( 'wp_consent_api_registered_' . plugin_basename( __FILE__ ), '__return_true' );
+
 if ( ! class_exists( 'SafeSvg\\safe_svg' ) ) {
 
 	/**
