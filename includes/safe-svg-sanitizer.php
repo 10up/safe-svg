@@ -173,7 +173,13 @@ class Svg_Sanitizer {
 			}
 		}
 
-		$clean = self::configure()->sanitize( $dirty );
+		try {
+			$clean = self::configure()->sanitize( $dirty );
+		} catch ( \Throwable $e ) {
+			// Non-SVG markup can make the sanitizer throw, e.g. a LogicException
+			// when the document has no single root <svg> element.
+			return false;
+		}
 
 		if ( false === $clean || '' === $clean ) {
 			return false;
